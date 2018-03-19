@@ -1,8 +1,5 @@
 ## Dependency
-* Greater than GCC/5.2.0 on the PATH for runtime compilation of the C++11.  
-  
-**[NAU MONSOON USERS ONLY]**  
-module load gcc/5.2.0
+* Greater than GCC/5.2.0 on the PATH for runtime compilation of the C++11 code.  
 
 ## MTSv Prune
 'scripts/MTSv_prune.py' is a ***work in progress*** module. The first step is to acquire the necessary GenBank flat files from NCBI along with NCBI taxonomy information ( taxdump.tar.gz, *.accession2taxid.gz)
@@ -44,14 +41,4 @@ This saved configuration file can then be accessed during clipping with the comm
 ```
 $ python scripts/MTSv_prune.py -c -cp <Config JSON path> -txi <list of taxids to include> \
 -txe <list of taxids to exclude> -o <output name with extension>
-```
-
-### Monsoon PreBuilt Fasta Database and Configurations
-**[NAU MONSOON USERS ONLY]**  
-For NAU Monsoon users, the following config files can be used that include paths to prebuilt database files
-```
-/scratch/tes87/database/assembly_levels/nt_2016_seqs.json
-/scratch/tes87/database/assembly_levels/Complete_Genome_assembly.json
-/scratch/tes87/database/assembly_levels/Chromosome_assembly.json
-/scratch/tes87/database/assembly_levels/Scaffolds_assembly.json
 ```
