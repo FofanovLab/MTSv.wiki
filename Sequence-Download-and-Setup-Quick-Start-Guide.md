@@ -6,7 +6,7 @@ conda activate mtsv_env
 See [Installation](https://github.com/FofanovLab/MTSv/wiki/Installation) for instructions on setting up environment.  
 It also requires greater than GCC/5.2.0 on the PATH for runtime compilation of the C++11 code. 
 
-'scripts/MTSv_prune.py' is a ***work in progress*** module. The first step is to acquire the necessary GenBank flat files from NCBI along with NCBI taxonomy information ( taxdump.tar.gz, *.accession2taxid.gz)
+`scripts/MTSv_prune.py` is a *work-in-progress* module. The first step is to acquire the necessary GenBank flat files from NCBI along with NCBI taxonomy information ( taxdump.tar.gz, *.accession2taxid.gz)
 
 ### GenBank Flat file Download
 This command will download and store needed files in a "scripts/raw/" folder
