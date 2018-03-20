@@ -26,3 +26,42 @@ passing one of the provided JSON configuration paths for the `-cp` argument:
 /scratch/tes87/database/assembly_levels/Chromosome_assembly.json
 /scratch/tes87/database/assembly_levels/Scaffolds_assembly.json
 ```
+
+
+# Analysis
+## MTSv Summary
+### Example Slurm Script
+  
+Change nauid to your nauid and modify `out_path` to test and run script  
+
+```
+#!/bin/bash
+#SBATCH --job-name=MTSv-summary
+#SBATCH --output=/scratch/nauid/output.txt 
+
+module load anaconda/3.latest
+source activate biopy3
+
+python -u scripts/MTSv_summary.py test \
+/scratch/tf362/vedro/merge/merged_results.txt \
+/scratch/tf362/vedro/inform/informative.txt \
+--out_path /scratch/nauid/path/to/output/ \
+```
+
+## MTSv Extract
+### Example Slurm Script
+Change nauid to your nauid and modify `out_path` to test and run script
+```
+#!/bin/bash
+#SBATCH --job-name=MTSv-extract
+#SBATCH --output=/scratch/nauid/output.txt      
+module load anaconda/3.latest
+source activate biopy3
+
+python -u scripts/MTSv_extract.py test \
+/scratch/tf362/vedro/merge/merged_results.txt \
+/scratch/tf362/vedro/inform/informative.txt \
+/scratch/tf362/vedro/readprep/seg50_minqual15-qualthresh-3.fasta \
+--out_path /scratch/nauid/path/to/output/ \
+--taxid 9606 # human
+```
