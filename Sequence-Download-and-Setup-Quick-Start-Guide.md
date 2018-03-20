@@ -1,13 +1,17 @@
-## Sequence Download and Setup Quick Start Guide
-  
-## MTSv Prune
+# MTSv Prune
+The MTSv Prune script requires the `mtsv_env` Conda environment to be activated
+```
+conda activate mtsv_env
+```
+See [Installation](https://github.com/FofanovLab/MTSv/wiki/Installation) for instructions on setting up environment.  
+It also requires greater than GCC/5.2.0 on the PATH for runtime compilation of the C++11 code. 
+
 'scripts/MTSv_prune.py' is a ***work in progress*** module. The first step is to acquire the necessary GenBank flat files from NCBI along with NCBI taxonomy information ( taxdump.tar.gz, *.accession2taxid.gz)
 
 ### GenBank Flat file Download
 This command will download and store needed files in a "scripts/raw/" folder
 ```
-$ source activate biopy3
-$ python MTSv_prune.py -p -t <threads:default 1>
+$ python scripts/MTSv_prune.py -p -t <threads:default 1>
 ```
 From these precursors two files are needed to partition sequence data by NCBI taxonomy  
 
