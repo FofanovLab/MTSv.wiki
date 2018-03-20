@@ -36,31 +36,18 @@ They'll be available under `target/release/MTSv-*`.
 
 
 ### Create Conda environment with Python3 and required packages.
-The environment only needs to be created once.
+The environment is called `mtsv_env` and only needs to be created once.
 ```
-$ conda create --name biopy3 python=3.5.2 biopython pandas
-```
-The name `biopy3` can be changed to whatever name you want.  
-
-### Activate Conda Environment
-```
-$ source activate biopy3
+$ conda env create -f environment.yml
 ```
 
-### Install etetoolkit
+
+#### Activate Conda Environment
 ```
-$ conda install -c etetoolkit ete3 ete_toolchain
+$ conda activate mtsv_env
 ```
 
-### Deactivate Conda Environment
+#### Deactivate Conda Environment
 ```
-$ source deactivate
-```
-
-If you already have a Python3.5.2 environment you can just use Conda to install the required packages.
-```
-$ source activate ENV_NAME
-$ conda install -c etetoolkit ete3 ete_toolchain
-$ conda install pandas
-$ conda install biopython
+$ conda deactivate
 ```
