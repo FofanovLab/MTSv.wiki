@@ -32,7 +32,6 @@ $ python scripts/MTSv_prune.py -biacc -a2t <list of *accession2taxi.seq.gz> \
 -o <name of serialization without extension>
 ```
 ### Clipping and Final Formatting [Required]
-[TODO: verify that this is required to get fasta files in the correct format??? To me clipping sounds like it is optional so maybe we can have a different command that just does the formatting if we want to include all taxids? What needs to be done to include all taxids? Is that default?]  
 To produce properly formatted FASTA files for MTSv-build and include/exclude sequences associated with an NCBI taxonomic subtree use the `-c` or `--clip` flag. 
 ```
 $ python scripts/MTSv_prune.py -c -txi <list of taxids to include> \
