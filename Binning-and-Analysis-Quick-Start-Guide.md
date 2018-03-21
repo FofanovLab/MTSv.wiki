@@ -32,8 +32,16 @@ $ target/release/MTSv-binner --edits 3 --threads 8 \
     --fasta /path/to/prepared_reads.fasta \
     --results /path/to/write/chunkN_results.txt
 ~~~
+** Assuming 50bp query reads, we recommend 3 different parameter configurations for running in fast, efficient/moderate, and sensitive modes.**
 
-See the help message for other options.
+| Mode      | Seed Size | Min Seed | Seed Gap |
+|-----------|-----------|----------|----------|
+| Fast      | 17        | 5        | 2        |
+| Efficient | 14        | 4        | 2        |
+| Sensitive | 11        | 3        | 1        |
+
+
+See the help message or [Parameters](https://github.com/FofanovLab/MTSv/wiki/Parameters) for other options.
 
 ### Output
 
@@ -54,7 +62,7 @@ $ target/release/MTSv-collapse /path/to/chunk1_results.txt /path/to/chunk2_resul
 
 Make sure to include all of the chunk files. While the collapser could be run in multiple phases, it's generally much faster to do them all at once.
 
-See the help message for other options.
+See the help message or [Parameters](https://github.com/FofanovLab/MTSv/wiki/Parameters) for other options.
 
 ## Finding Signature Reads
 
