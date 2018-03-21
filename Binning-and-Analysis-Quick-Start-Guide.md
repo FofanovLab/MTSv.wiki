@@ -15,7 +15,7 @@ The results of the binning process are analyzed using two python scripts: `MTSv-
 # Binning
 ## Readprep
 
-MTSv assumes that unidentified read fragments/sequences (referred to as "query reads") come in FASTA format and are of uniform length within a given query file. Often one needs to run some quality-control processes and combine several files. If you have a variety of FASTQ files to combine and QC, run `MTSv-readprep`. For the full list of configurations, see the help message:
+MTSv assumes that unidentified read fragments/sequences (referred to as "query reads") come in FASTA format and are of uniform length within a given query file. Often one needs to run some quality-control processes and combine several files. If you have a variety of FASTQ files to combine and QC, run `MTSv-readprep`. **We recommend cutting up query reads into 50mers by passing** `--segment 50`. For the full list of configurations, see the help message:
 
 ~~~
 $ target/release/MTSv-readprep --help
