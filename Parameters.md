@@ -1,8 +1,14 @@
 # Parameters
 - [MTSv Prune](#mtsv-prune)
-- [MTSv Chunk]
-
+- [MTSv Chunk](#mtsv-chunk)
 - [MTSv Build](#mtsv-build)
+- [MTSv Tree Build](#mtsv-tree-build)
+- [MTSv Readprep](#mtsv-readprep)
+- [MTSv Binning](#mtsv-binning)
+- [MTSv Collapse](#mtsv-collapse)
+- [MTSv Signature](#mtsv-signature)
+- [MTSv Summary](#mtsv-summary)
+- [MTSv Extract](#mtsv-extract)
 
 ## MTSv Summary
 **Required Positional Arguments**  
