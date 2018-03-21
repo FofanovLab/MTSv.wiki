@@ -82,15 +82,9 @@ See [Installation](https://github.com/FofanovLab/MTSv/wiki/Installation) for ins
 ## MTSv Summary
 The `MTSv_summary.py` script summarizes the number of hits per taxon per sample (sample columns are in the same order as the FASTQ files that were passed to `MTSv-readprep`). The total number of query reads mapped, the number of unique mapped reads, the number of signature hits, and the number of unique signature hits per taxon.  
 
-### Input
-**Required Positional Arguments**  
-`project_name`: Provide a prefix that will be used to name all output files.  
+### Input 
 `collapse_file`: Path to MTSv-collapse output file  
 `signature_file`: Path to MTSv-inform output file  
-**Optional Arguments**  
-`--out_path`: Directory to write output (Default: ./)  
-`--update`: Updates the ncbi taxonomy database by downloading and parsing the latest taxdump.tar.gz file from the NCBI FTP site (via HTTP).  
-`--taxdump`: Path to alternative taxdump.tar.gz file.
 
 ### Output
 
@@ -141,21 +135,10 @@ optional arguments:
 ## MTSv Extract
 The `MTSv_extract.py` script extracts all unique read sequences that aligned to a provided taxid or species name.
 
-### Input
-**Required Positional Arguments**  
-`project_name`: provide prefix that will be used to name all output files  
+### Input 
 `collapse_file`: Path to MTSv-collapse output file  
 `signature_file`: Path to MTSv-inform output file  
 `reads_fasta`: Path to FASTA file produced from MTSv-readprep  
-
-**Required Mutually Exclusive Arguments**  
-`taxid`: the taxid to extract  
-`species`: the species name to extract
-
-**Optional Arguments**  
-`--out_path`: Directory to write output (Default: ./)  
-`--update`: Updates the ncbi taxonomy database by downloading and parsing the latest taxdump.tar.gz file from the NCBI FTP site (via HTTP).  
-`--taxdump`: Path to alternative taxdump.tar.gz file.
 
 ### Output
 `PROJECT_NAME_TAXID_all.fasta`: Contains all sequence reads that aligned to taxid.  
