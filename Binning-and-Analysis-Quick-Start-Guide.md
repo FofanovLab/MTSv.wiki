@@ -15,7 +15,8 @@ The results of the binning process are analyzed using two python scripts: `MTSv-
 # Binning
 ## Readprep
 
-MTSv assumes that unidentified read fragments/sequences (referred to as "query reads") come in FASTA format and are of uniform length within a given query file. Often one needs to run some quality-control processes and combine several files. If you have a variety of FASTQ files to combine and QC, run `MTSv-readprep`. **We recommend cutting up query reads into 50mers by passing** `--segment 50`. For the full list of configurations, see the help message:
+MTSv assumes that unidentified read fragments/sequences (referred to as "query reads") come in FASTA format and are of uniform length within a given query file. Often one needs to run some quality-control processes and combine several files. If you have a variety of FASTQ files to combine and QC, run `MTSv-readprep`. **We recommend cutting up query reads into 50mers by passing** `--segment 50`.  
+For the full list of configurations, see the help message or [Parameters](https://github.com/FofanovLab/MTSv/wiki/Parameters) :
 
 ~~~
 $ target/release/MTSv-readprep --help
@@ -32,9 +33,9 @@ $ target/release/MTSv-binner --edits 3 --threads 8 \
     --fasta /path/to/prepared_reads.fasta \
     --results /path/to/write/chunkN_results.txt
 ~~~
-** Assuming 50bp query reads, we recommend 3 different parameter configurations for running in fast, efficient/moderate, and sensitive modes.**
+**Assuming 50bp query reads, we recommend 3 different parameter configurations for running in fast, efficient/moderate, and sensitive modes.**
 
-| Mode      | Seed Size | Min Seed | Seed Gap |
+| Mode      | `--seed-size` | `--min-seeds` | `--seed-gap` |
 |-----------|-----------|----------|----------|
 | Fast      | 17        | 5        | 2        |
 | Efficient | 14        | 4        | 2        |
