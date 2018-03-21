@@ -15,20 +15,20 @@ The results of the binning process are analyzed using two python scripts: `MTSv-
 # Binning
 ## Readprep
 
-MTSv assumes that unidentified read fragments/sequences (referred to as "query reads") come in FASTA format and are of uniform length within a given query file. Often one needs to run some quality-control processes and combine several files. If you have a variety of FASTQ files to combine and QC, run `MTSv-readprep`. **We recommend cutting up query reads into 50mers by passing** `--segment 50`.  
+MTSv assumes that unidentified read fragments/sequences (referred to as "query reads") come in FASTA format and are of uniform length within a given query file. Often one needs to run some quality-control processes and combine several files. If you have a variety of FASTQ files to combine and QC, run `mtsv-readprep`. **We recommend cutting up query reads into 50mers by passing** `--segment 50`.  
 For the full list of configurations, see the help message or [Parameters](https://github.com/FofanovLab/MTSv/wiki/Parameters) :
 
 ~~~
-$ target/release/MTSv-readprep --help
+$ target/release/mtsv-readprep --help
 ~~~
 
 This will write query reads with headers in the format `R_COUNT1_COUNT2_COUNT3` and so on, where each count corresponds to the number of times that query read was found in each FASTQ file, in the order they were passed as arguments.
 
 ## Binning Taxa
-`MTSv-binner` is run on each index chunk (created in [Sequence Download and Setup](https://github.com/FofanovLab/MTSv/wiki/Sequence-Download-and-Setup-Quick-Start-Guide) ). Query reads are aligned to each taxa sequence in the chunk and once an alignment is found, the taxon ID is appended to the query sequence's taxon list. In this example, 3 SNPs are tolerated in matches, and 8 threads are used for processing:
+`mtsv-binner` is run on each index chunk (created in [Sequence Download and Setup](https://github.com/FofanovLab/MTSv/wiki/Sequence-Download-and-Setup-Quick-Start-Guide) ). Query reads are aligned to each taxa sequence in the chunk and once an alignment is found, the taxon ID is appended to the query sequence's taxon list. In this example, 3 SNPs are tolerated in matches, and 8 threads are used for processing:
 
 ~~~
-$ target/release/MTSv-binner --edits 3 --threads 8 \
+$ target/release/mtsv-binner --edits 3 --threads 8 \
     --index /path/to/chunkN.index \
     --fasta /path/to/prepared_reads.fasta \
     --results /path/to/write/chunkN_results.txt
@@ -46,7 +46,7 @@ See the help message or [Parameters](https://github.com/FofanovLab/MTSv/wiki/Par
 
 ### Output
 
-`MTSv-binner` writes results for a single query per line. For example, if a query with the header `R1_0_1` maps to taxon IDs `562`, `9062`, and `100`:
+`mtsv-binner` writes results for a single query per line. For example, if a query with the header `R1_0_1` maps to taxon IDs `562`, `9062`, and `100`:
 
 ~~~
 R1_0_1:562,9062,100
@@ -54,10 +54,10 @@ R1_0_1:562,9062,100
 
 ## Collapsing Chunks
 
-Since each results file from the binner will only represent some of the taxa matches for a given query read, the results from all of the chunked indices are combined, using `MTSv-collapse`, into a single file for further analysis:
+Since each results file from the binner will only represent some of the taxa matches for a given query read, the results from all of the chunked indices are combined, using `mtsv-collapse`, into a single file for further analysis:
 
 ~~~
-$ target/release/MTSv-collapse /path/to/chunk1_results.txt /path/to/chunk2_results.txt ... \
+$ target/release/mtsv-collapse /path/to/chunk1_results.txt /path/to/chunk2_results.txt ... \
     --output /path/to/collapsed_results.txt
 ~~~
 
@@ -69,10 +69,10 @@ See the help message or [Parameters](https://github.com/FofanovLab/MTSv/wiki/Par
 
 At this point, you should have a single file which records all of the taxonomic IDs (species, usually) which your query reads have mapped to (within the specified number of edits, that is).
 
-To determine which reads are "signature" for which taxonomic nodes, you'll run the `MTSv-inform` tool. The simplest way to do so (spawning 8 threads):
+To determine which reads are "signature" for which taxonomic nodes, you'll run the `mtsv-signature` tool. The simplest way to do so (spawning 8 threads):
 
 ~~~
-$ target/release/MTSv-inform \
+$ target/release/mtsv-signature \
     --index /path/to/tree.index \
     --input /path/to/collapsed_results.txt \
     --threads 8
