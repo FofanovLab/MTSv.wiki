@@ -62,7 +62,7 @@ MTSv uses A LOT of memory for its FM indices. About 20x the space compared to th
 **We recommend splitting your reference database into 2GB chunks (resulting ~30-40GB for running queries) because this requires most jobs to use under 48GB of RAM per chunk when processing read queries from a full MiSeq lane.**
 
 ~~~
-$ target/release/MTSv-chunk -i PATH_TO_FASTA -o PATH_TO_CHUNK_FOLDER -g NUM_GBS_PER_CHUNK
+$ target/release/mtsv-chunk -i PATH_TO_FASTA -o PATH_TO_CHUNK_FOLDER -g NUM_GBS_PER_CHUNK
 ~~~
 
 This will write a series of chunk files into the directory specified. See the help message for further information.
@@ -72,7 +72,7 @@ This will write a series of chunk files into the directory specified. See the he
 Now that you have *N* chunks of your FASTA database, they need to be processed into indices which MTSv can use for querying.
 
 ~~~
-$ target/release/MTSv-build --fasta /path/to/chunkN.fasta --index /path/to/write/chunkN.index
+$ target/release/mtsv-build --fasta /path/to/chunkN.fasta --index /path/to/write/chunkN.index
 ~~~
 
 Using default settings, indices will use ~15-20x as much RAM as the reference file used for their creation (at a sampling interval of 512 bytes). This can be overridden by passing the `--sample-interval <FM_SAMPLE_INTERVAL>` flag. Lower than 512 will increase the size of the index and can provide a reduction in query time. Increasing the flag will decrease the size of the index up to a point (the size of the suffix array can't be reduced, this setting only changes the FM index size) while accepting a slower query time.
@@ -84,7 +84,7 @@ See the help message for other options.
 To determine which reads are informative for particular taxonomic IDs, you'll need to construct an index from the NCBI `taxdump.tar.gz` which corresponds to your FASTA database.
 
 ~~~
-$ target/release/MTSv-tree-build --dump /path/to/taxdump.tar.gz --index /path/to/write/tree.index
+$ target/release/mtsv-tree-build --dump /path/to/taxdump.tar.gz --index /path/to/write/tree.index
 ~~~
 
 See the help message for other options.
