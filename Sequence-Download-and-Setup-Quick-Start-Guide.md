@@ -10,24 +10,26 @@ It also requires greater than GCC/5.2.0 on the PATH for runtime compilation of t
 `scripts/MTSv_prune.py` is a *work-in-progress* module. The first step is to acquire the necessary GenBank flat files from NCBI along with NCBI taxonomy information ( taxdump.tar.gz, *.accession2taxid.gz)
 
 ### GenBank Flat file Download
-[TODO: Can you describe what files will be downloaded? How are the other databases (i.e. scaffold etc) downloaded? Are they included?]
+The default files downloaded are the latest [GenBank Release](https://www.ncbi.nlm.nih.gov/genbank/release/) and genome assemblies from GenBank/RefSeq given the assembly_level of chromosome and scaffold. Future development will allow for selective download of these databases. The files needed to build the NCBI Taxonomy are also downloaded.
+ 
 The `-p` or `--pull` flag will download and store files from the NCBI database in a `scripts/raw/` directory.
 ```
 $ python scripts/MTSv_prune.py -p -t <threads:default 1>
 ```
-From these precursors two files are needed to partition sequence data by NCBI taxonomy [TODO: what files is this referring to? Explain this better] 
+The next steps decompress the sequence data into a Fasta format file and serializes the data structures: NCBI taxonomic tree and a map of sequences to taxon. Using the files downloaded create two files: Fasta Database and Fasta Index
 
 ### Fasta Database
-The `-bdb` or `--build-database` flag builds a sequence database from a file list of downloaded NCBI flatfiles.
-[TODO: what is the file extension that is added to the output?]
+The `-bdb` or `--build-database` flag builds a sequence database from a file list of downloaded NCBI flat files. The extension of ".fasta" will be added to the output file.
+
 ```
 $ python scripts/MTSv_prune.py -bdb -fl <file-list> \ 
 -o <output name without extension> -t <threads:default 1>  
 ```
-### Index Building
-The `-biacc` or `--build-index-acc` flag builds a serialization of the FASTA file using accession2taxid information. [TODO: Do a better job linking the inputs with the outputs from previous script maybe include what extensions are being added and a reminder that the *accession2taxid.seq.gz should be in ./raw/ after the download]
+### Fasta Index Building
+The `-biacc` or `--build-index-acc` flag builds a serialization of the NCBI Taxonomic tree and indexes the above Fasta using accession2taxid information. The required NCBI Taxonomy files will be located in the path 'scripts/raw/' (created in the download step). The output of this command will be a pickled file with the extension '.p'.
+
 ```
-$ python scripts/MTSv_prune.py -biacc -a2t <list of *accession2taxi.seq.gz> \
+$ python scripts/MTSv_prune.py -biacc -a2t <list of *accession2taxi.seq.gz paths> \
 -tp <path to taxdump.tar.gz> -fp <fasta database path> \ 
 -o <name of serialization without extension>
 ```
@@ -51,10 +53,9 @@ $ python scripts/MTSv_prune.py -c -cp <Config JSON path> -txi <list of taxids to
 -txe <list of taxids to exclude> -o <output name with extension>
 ```
 
-**You should now have the files you need to build the FM index**
-[TODO: this is correct? Can you update if not]
+**You should now have the files you need to build the FM index used by MTSv**
 
-1. A FASTA file of all reference sequences, with headers in the format `ACCESSION-TAXONOMICID`. So if a sequence has accession # 12345, and belongs to the NCBI taxonomic ID 987, the header for that sequence should read `12345-987`.
+1. A FASTA file of all reference sequences, with headers in the format `Integer-TAXONOMICID`. So if a sequence has an integer 12345, and belongs to the NCBI taxonomic ID 987, the header for that sequence should read `12345-987`.
 2. The `taxdump.tar.gz` file from NCBI which corresponds to the sequences in your FASTA file.
 
 ## Chunking reference database
