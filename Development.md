@@ -1,7 +1,19 @@
 # Documentation
+## Building from source
+Clone Github repository
+```
+ git clone https://github.com/FofanovLab/MTSv
+```
+Build
+```
+conda build MTSv -c tara_furstenau -c bioconda -c etetoolkit -c conda-forge
+```
 
-To generate the internal documentation:
-
+To generate the internal rust documentation:  
+Ensure that rust is installed, to install with conda 
+```
+conda install rust -c conda-forge
+```
 ~~~
 $ cargo doc [--open]
 ~~~
