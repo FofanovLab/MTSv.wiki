@@ -6,7 +6,7 @@ Clone Github repository
 ```
 Build
 ```
-conda build MTSv -c tara_furstenau -c bioconda -c etetoolkit -c conda-forge
+conda build MTSv -c tara_furstenau -c bioconda -c etetoolkit -c conda-forge python=3.6
 ```
 
 To generate the internal rust documentation:  
