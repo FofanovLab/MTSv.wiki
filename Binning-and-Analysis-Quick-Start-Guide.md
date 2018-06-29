@@ -82,7 +82,7 @@ optional arguments:
   -t THREADS, --threads THREADS
                         Number of worker threads to spawn. (default: 4)
 ```
-The paths to the FASTQ files are required and can contain wildcards at the command line and in the config file. The output FASTA file will be placed, by default, into `QueryFasta/queries.fasta` in the provided working directory. There are currently 2 different trim modes (1) `--lcd` which takes the first N bases of each read where N is determined by the smallest read in all of the read sets provided (2) `--segment` chops each read into as many `--kmer` sized segments that are available given the read's length.
+The paths to the FASTQ files are required and can contain wildcards at the command line and in the config file. The output FASTA file will be placed, by default, into `QueryFasta/queries.fasta` in the provided working directory. There are currently 2 different trim modes (1) `--lcd` which takes the first N bases of each read where N is determined by the smallest read in all of the read sets provided (2) `--segment` chops each read into as many `--kmer` sized segments that are available given the read's length. The output will contain query reads with headers in the format `R_COUNT1_COUNT2_COUNT3`, where each count corresponds to the number of times that query read was found in each FASTQ file, in the order they were passed as arguments.
 
 ## Binning
 Running the `mtsv binning` command will start the binning process on each fm-index file (created in [Sequence Download and Setup](https://github.com/FofanovLab/MTSv/wiki/Sequence-Download-and-Setup-Quick-Start-Guide) ) and will identify all of the taxa (within the index) that are associated with each query sequence. The binning data from each index will then be combined into a single file (`/Binning/merged.clp` by default). 
@@ -145,15 +145,89 @@ optional arguments:
 ```
 To run `mtsv binning` you must provide the query sequence FASTA (which by default looks for `./QueryFastas/queries.fasta` and raises an exception if the file is not present) and the paths to the fm-indexes which can be found in the database_config. When a new sequence database is build, the database configuration file will be updated so that the default points to the most recent `database_config` json file. However, if you are using previously built sequence databases you must provide the path to the configuration json file. The output will be a number of .bn files and a merged.clp file with all of the .bn files combined. **NOTE: Avoid moving or renaming any output files.** A `.params` metadata file is included in the directory and is used in downstream processing to provide required metadata.
 
+**From running simulations with 50bp query reads, we established 3 different parameter preset configurations for running in fast, efficient/moderate, and sensitive modes.**
+
+| Mode      | `--seed_size` | `--min_seeds` | `--seed_gap` |
+|-----------|-----------|----------|----------|
+| Fast      | 17        | 5        | 2        |
+| Efficient | 14        | 4        | 2        |
+| Sensitive | 11        | 3        | 1        |
+
+The values for any of the preset modes can be overridden by the optional parameters: `--seed_size`, `--min_seeds`, or `--seed_gap`. 
+The `merged.clp` output contains results for a single query per line. For example, if a query with the header `R1_0_1` maps to taxon IDs `562`, `9062`, and `100`:
+
+~~~
+R1_0_1:562,9062,100
+~~~
+In the same output file that is specified for the binning output, `mtsv binning` will also output an `unaligned_queries.fasta` file that contains all query sequences that did not align to any taxa in the database. 
 
 ## Summary
+`mtsv summary` identifies signature hits that only align to a single taxid. It then produces a taxa-centric summary file that provides the number of hits for each taxid for each of the original read sets. 
+```
+$ mtsv summary --help
+usage: mtsv summary [-h] [--merge_file MERGE_FILE]
+                    [--signature_file SIGNATURE_FILE]
+                    [--summary_file SUMMARY_FILE]
+                    [--tax_level {family,genus,species}] [-wd WORKING_DIR]
+                    [-c CONFIG] [-lf LOG_FILE] [-t THREADS]
+
+Additional Snakemake commands may also be provided
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --merge_file MERGE_FILE
+                        Merged binning output file. (default:
+                        ./Binning/merged.clp)
+  --signature_file SIGNATURE_FILE
+                        File to place signature hits output. (default:
+                        ./Summary/signature.txt)
+  --summary_file SUMMARY_FILE
+                        File to place summary table. WARNING avoid moving
+                        output files from original directory, downstream
+                        processes rely on metadata (.params file) stored in
+                        directory. (default: ./Summary/summary.csv)
+  --tax_level {family,genus,species}
+                        Roll up read hits to a common genus or family level
+                        when searching for signature hits. (Takes priority
+                        over LCA search when family or genus exist for a
+                        taxonomic ID.) More roll up options comming soon.
+                        Choices are ['family', 'genus', 'species'] (default:
+                        species)
+  -wd WORKING_DIR, --working_dir WORKING_DIR
+                        Specify working directory to place output. (default:
+                        /home/tf362/MTSv)
+  -c CONFIG, --config CONFIG
+                        Specify path to config file path, relative to working
+                        directory, not required if using default config.
+                        (default: mtsv.cfg)
+  -lf LOG_FILE, --log_file LOG_FILE
+                        Set log file path, absolute or relative to working
+                        dir. (default: ./Logs/mtsv_{COMMAND}_{TIMESTAMP}.log)
+  -t THREADS, --threads THREADS
+                        Number of worker threads to spawn. (default: 4)
+```
+Provided the `merged.clp` from binning, `mtsv summary` will produce a `signature.txt` and `summary.csv` ouput. 
+The `signature.txt` file is in the same format as the `merged.clp` but it only includes queries with signature hits (meaning they aligned to only a single taxid). When `--tax_level` is higher than species, query hits that are specific to specific genus or family are also included (More roll up options are coming soon). `summary.csv` is a
+ taxa-centric csv file in the following format (where S1, S2 etc represent the different original input samples or read sets):  
 
 
+| TaxID | Division | Sci. Name          | Total Hits (S1) | Unique Hits (S1) | Signature Hits (S1) | Unique Signature Hits (S1) | Total Hits (S2) | Unique Hits (S2) | Signature Hits (S2) | Unique Signature Hits (S2) |
+|-------|----------|--------------------|-----------------|------------------|---------------------|----------------------------|-----------------|------------------|---------------------|----------------------------|
+| 1392  | Bacteria | Bacillus anthracis | 12              | 2                | 2                   | 1                          | 13              | 1                | 0                   | 0                          |
+| 1396  | Bacteria | Bacillus cereus    | 10              | 1                | 0                   | 0                          | 13              | 1                | 0                   | 0                          |
 
+These results correspond to the following input files:
 
-and then the signature reads (those that are unique to a single taxa --up to a certain taxonomic level) are identified in `MTSv-inform`.
+`sample_collapse.txt`
+```
+R1_10_13:1392,1396
+R2_2_0:1392
+```
+`sample_signature.txt`
+```
+R2_2_0:1392
+```
 
-The results of the binning process are analyzed using two python scripts: `MTSv-summary` and `MTSv-extract`. `MTSv-summary` outputs, for each taxa, the number of signature reads that aligned. `MTSv-extract` allows all the reads that aligned to a given taxa to be extracted and saved to a file.
 
 
 
