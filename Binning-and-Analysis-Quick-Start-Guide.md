@@ -20,6 +20,8 @@ commands:
     extract   Get query sequences associated with a given taxid
     pipeline  Run complete pipeline from readprep to summary
 ```
+Most of the commands in the pipeline will run a snakemake file and therefore accept most snakemake commands in addition to the commands listed. The exception is `--config` or `-c` and `--configfile`. See [snakemake](https://snakemake.readthedocs.io/en/stable/executable.html) documentation for more details. 
+
 ## Pipeline Commands
 1. [Init](#init)
 2. [Readprep](#readprep)
@@ -199,7 +201,6 @@ optional arguments:
   -c CONFIG, --config CONFIG
                         Specify path to config file path, relative to working
                         directory, not required if using default config.
-                        (default: mtsv.cfg)
   -lf LOG_FILE, --log_file LOG_FILE
                         Set log file path, absolute or relative to working
                         dir. (default: ./Logs/mtsv_{COMMAND}_{TIMESTAMP}.log)
@@ -228,179 +229,89 @@ R2_2_0:1392
 R2_2_0:1392
 ```
 
+## Pipeline
+Each of the previous commands (`readprep`, `binning`, `summary`) represent good checkpoints in the pipeline where the output can be fed into the next step, using different parameters, with out having to start at the beginning. Alternatively, the `mtsv pipeline` allows all three of these steps to be run with one command. 
 
-
-
-# Binning
-## Readprep
-
-MTSv assumes that unidentified read fragments/sequences (referred to as "query reads") come in FASTA format and are of uniform length within a given query file. Often one needs to run some quality-control processes and combine several files. If you have a variety of FASTQ files to combine and QC, run `mtsv-readprep`. **We recommend cutting up query reads into 50mers by passing** `--segment 50`.  
-For the full list of configurations, see the help message or [Parameters](https://github.com/FofanovLab/MTSv/wiki/Parameters) :
-
-~~~
-$ target/release/mtsv-readprep --help
-~~~
-
-This will write query reads with headers in the format `R_COUNT1_COUNT2_COUNT3` and so on, where each count corresponds to the number of times that query read was found in each FASTQ file, in the order they were passed as arguments.
-
-## Binning Taxa
-`mtsv-binner` is run on each index chunk (created in [Sequence Download and Setup](https://github.com/FofanovLab/MTSv/wiki/Sequence-Download-and-Setup-Quick-Start-Guide) ). Query reads are aligned to each taxa sequence in the chunk and once an alignment is found, the taxon ID is appended to the query sequence's taxon list. In this example, 3 SNPs are tolerated in matches, and 8 threads are used for processing:
-
-~~~
-$ target/release/mtsv-binner --edits 3 --threads 8 \
-    --index /path/to/chunkN.index \
-    --fasta /path/to/prepared_reads.fasta \
-    --results /path/to/write/chunkN_results.txt
-~~~
-**Assuming 50bp query reads, we recommend 3 different parameter configurations for running in fast, efficient/moderate, and sensitive modes.**
-
-| Mode      | `--seed-size` | `--min-seeds` | `--seed-gap` |
-|-----------|-----------|----------|----------|
-| Fast      | 17        | 5        | 2        |
-| Efficient | 14        | 4        | 2        |
-| Sensitive | 11        | 3        | 1        |
-
-
-See the help message or [Parameters](https://github.com/FofanovLab/MTSv/wiki/Parameters) for other options.
-
-### Output
-
-`mtsv-binner` writes results for a single query per line. For example, if a query with the header `R1_0_1` maps to taxon IDs `562`, `9062`, and `100`:
-
-~~~
-R1_0_1:562,9062,100
-~~~
-
-## Collapsing Chunks
-
-Since each results file from the binner will only represent some of the taxa matches for a given query read, the results from all of the chunked indices are combined, using `mtsv-collapse`, into a single file for further analysis:
-
-~~~
-$ target/release/mtsv-collapse /path/to/chunk1_results.txt /path/to/chunk2_results.txt ... \
-    --output /path/to/collapsed_results.txt
-~~~
-
-Make sure to include all of the chunk files. While the collapser could be run in multiple phases, it's generally much faster to do them all at once.
-
-See the help message or [Parameters](https://github.com/FofanovLab/MTSv/wiki/Parameters) for other options.
-
-## Finding Signature Reads
-
-At this point, you should have a single file which records all of the taxonomic IDs (species, usually) which your query reads have mapped to (within the specified number of edits, that is).
-
-To determine which reads are "signature" for which taxonomic nodes, you'll run the `mtsv-signature` tool. The simplest way to do so (spawning 8 threads):
-
-~~~
-$ target/release/mtsv-signature \
-    --index /path/to/tree.index \
-    --input /path/to/collapsed_results.txt \
-    --threads 8
-    --lca 0
-    --output /path/to/write/informatives.txt
-~~~
-
-The sensitivity of the analysis can be adjusted either by changing the `--lca` flag, or by specifying one of the `[--genus|--family]` flags. Changing the LCA (least common ancestor) value will affect how many jumps "up" the taxonomic tree to consider. Specifying a "logical" LCA flag will search for a common genus or family (depending on the flag) which covers all of the results found earlier.
-
-# Analysis
-To run the analysis scripts you must have the `mtsv_env` Conda environment activated.
+## Analyze
+`mtsv analyze` runs statistical analysis on the summary output. This analysis first finds the expected proportion of [unique signature hits]/[total unique hits] for each of the candidate taxa. First, candidate taxa are identified from the `summary.csv` and include any taxa that had greater than `signature_cutoff` unique signature hits. The sequence data for each candidate taxa is pulled from the database and `n_kmers` kmers are randomly drawn to represent a query set. The size of the kmer is determined by the size of the query sequences used to generate the `summary.csv` file. These queries are then passed through the pipeline again > `binning` > `summary`, using the same parameters as the original run. From the summary output the expected ratio is calculated for each candidate taxa and compared to the ratio in the actual dataset. The difference between the expected and observed values are reported as a p-value and Cohen's h in the `analysis.csv` file.
 ```
-conda activate mtsv_env
-```
-See [Installation](https://github.com/FofanovLab/MTSv/wiki/Installation) for instructions on creating this environment. 
-## MTSv Summary
-The `MTSv_summary.py` script summarizes the number of hits per taxon per sample (sample columns are in the same order as the FASTQ files that were passed to `MTSv-readprep`). The total number of query reads mapped, the number of unique mapped reads, the number of signature hits, and the number of unique signature hits per taxon.  
+$ mtsv analyze --help
+usage: mtsv analyze [-h] [--analysis_file ANALYSIS_FILE]
+                    [--signature_cutoff SIGNATURE_CUTOFF]
+                    [--summary_file SUMMARY_FILE] [--n_kmers N_KMERS]
+                    [-wd WORKING_DIR] [-c CONFIG] [-lf LOG_FILE] [-t THREADS]
 
-### Input 
-`collapse_file`: Path to MTSv-collapse output file  
-`signature_file`: Path to MTSv-inform output file  
-
-### Output
-
-A csv file <`out_path`/`program_name`_summary.csv> in the following format:  
-
-
-| TaxID | Division | Sci. Name          | Total Hits (S1) | Unique Hits (S1) | Signature Hits (S1) | Unique Signature Hits (S1) | Total Hits (S2) | Unique Hits (S2) | Signature Hits (S2) | Unique Signature Hits (S2) |
-|-------|----------|--------------------|-----------------|------------------|---------------------|----------------------------|-----------------|------------------|---------------------|----------------------------|
-| 1392  | Bacteria | Bacillus anthracis | 12              | 2                | 2                   | 1                          | 13              | 1                | 0                   | 0                          |
-| 1396  | Bacteria | Bacillus cereus    | 10              | 1                | 0                   | 0                          | 13              | 1                | 0                   | 0                          |
-
-These results correspond to the following input files:
-
-`sample_collapse.txt`
-```
-R1_10_13:1392,1396
-R2_2_0:1392
-```
-`sample_signature.txt`
-```
-R2_2_0:1392
-```
-
-
-### Usage
-```
-$ python scripts/MTSv_summary.py --help
-usage: MTSv Summary [-h] [-o OUT_PATH] [--update] [--taxdump TAXDUMP]
-                    PROJECT_NAME COLLAPSE_FILE SIGNATURE_FILE
-
-Summarize number of hits for each taxa, including signature hits.
-
-positional arguments:
-  PROJECT_NAME          Project name and output file prefix
-  COLLAPSE_FILE         Path to MTSv-collapse output file
-  SIGNATURE_FILE        Path to MTSv-inform output file
+Additional Snakemake commands may also be provided
 
 optional arguments:
   -h, --help            show this help message and exit
-  -o OUT_PATH, --out_path OUT_PATH
-                        Output directory (default: ./)
-  --update              Update taxdump (default: False)
-  --taxdump TAXDUMP     Alternative path to taxdump. Default is home directory
-                        where ete3 automatically downloads the file. (default:
-                        None)
+  --analysis_file ANALYSIS_FILE
+                        File to write output. (default:
+                        ./Analysis/analysis.csv)
+  --signature_cutoff SIGNATURE_CUTOFF
+                        Run analysis only for taxa with unique signature hits
+                        that are greater than SIGNATURE CUTOFF. (default: 20)
+  --summary_file SUMMARY_FILE
+                        Path to summary output (default:
+                        ./Summary/summary.csv)
+  --n_kmers N_KMERS     Up to N_KMERS random kmers will be generated for each
+                        of the candidate taxa. These will be used to estimate
+                        expected values. (default: 100000)
+  -wd WORKING_DIR, --working_dir WORKING_DIR
+                        Specify working directory to place output. (default:
+                        /home/tf362/MTSv)
+  -c CONFIG, --config CONFIG
+                        Specify path to config file path, relative to working
+                        directory, not required if using default config.
+  -lf LOG_FILE, --log_file LOG_FILE
+                        Set log file path, absolute or relative to working
+                        dir. (default: ./Logs/mtsv_{COMMAND}_{TIMESTAMP}.log)
+  -t THREADS, --threads THREADS
+                        Number of worker threads to spawn. (default: 4)
 ```
-
-## MTSv Extract
-The `MTSv_extract.py` script extracts all unique read sequences that aligned to a provided taxid or species name.
-
-### Input 
-`collapse_file`: Path to MTSv-collapse output file  
-`signature_file`: Path to MTSv-inform output file  
-`reads_fasta`: Path to FASTA file produced from MTSv-readprep  
-
-### Output
-`PROJECT_NAME_TAXID_all.fasta`: Contains all sequence reads that aligned to taxid.  
-`PROJECT_NAME_TAXID_signature.fasta`: Contains sequence reads that only aligned to this taxid and no other taxids.
-
-### Usage
+## Extract
+`mtsv extract` extracts all queries that aligned to a given taxa for use in other downstream analyses. `extract` takes in a `merged.clp` file and for each taxid in `taxids` produces an FASTA file with all the queries that aligned to that taxid. By default, the FASTA will contain queries from all of the samples but the samples can be split up by passing `--by_sample T`. By default, any descendants of the provided taxid will be included in the search but if you want only exact matches to the taxid, pass `--descendants F`. 
 ```
-$ python scripts/MTSv_extract.py --help
-usage: MTSv Extract [-h] [-o OUT_PATH] [--update] [--taxdump TAXDUMP]
-                    (-t TAXID | -s SPECIES)
-                    PROJECT_NAME COLLAPSE_FILE SIGNATURE_FILE READS_FASTA
+mtsv extract --help
+usage: mtsv extract [-h] [--extract_path EXTRACT_PATH] --taxids TAXIDS
+                    [TAXIDS ...] [--merge_file MERGE_FILE]
+                    [--by_sample BY_SAMPLE] [--descendants DESCENDANTS]
+                    [-wd WORKING_DIR] [-c CONFIG] [-lf LOG_FILE] [-t THREADS]
 
-Extracts all sequences, including signature hits, that aligned to a given
-taxid or species name.
-
-positional arguments:
-  PROJECT_NAME          Project name and output file prefix
-  COLLAPSE_FILE         Path to MTSv-collapse output file
-  SIGNATURE_FILE        Path to MTSv-inform output file
-  READS_FASTA           Path to FASTA file from MTSv-readprep
+Additional Snakemake commands may also be provided
 
 optional arguments:
   -h, --help            show this help message and exit
-  -o OUT_PATH, --out_path OUT_PATH
-                        Output directory (default: ./)
-  --update              Update taxdump (default: False)
-  --taxdump TAXDUMP     Alternative path to taxdump. Default is home directory
-                        where ete3 automatically downloads the file. (default:
-                        None)
-  -t TAXID, --taxid TAXID
-                        Extract sequences by taxid (default: None)
-  -s SPECIES, --species SPECIES
-                        Extract sequences by species name (default: None)
+  --extract_path EXTRACT_PATH
+                        Directory to place extracted reads. (default:
+                        ./Extracted_Reads/)
+  --taxids TAXIDS [TAXIDS ...]
+                        List of species to extract. (Space separated).
+                        [REQUIRED]
+  --merge_file MERGE_FILE
+                        Merged binning output file. (default:
+                        ./Binning/merged.clp)
+  --by_sample BY_SAMPLE
+                        Further breakdown extracted queries by sample.
+                        (default: F)
+  --descendants DESCENDANTS
+                        Include all descendant taxa in extracted queries.
+                        Queries are extracted before roll up, so by default,
+                        descendant taxa will be included in search if a higher
+                        level taxid is provided. If False, only exact matches
+                        to taxid will be returned and likely no matches to
+                        higher level taxids will be found. (default: T)
+  -wd WORKING_DIR, --working_dir WORKING_DIR
+                        Specify working directory to place output. (default:
+                        /scratch/tf362/mtsv_test/bact_test/Binning/Ratios)
+  -c CONFIG, --config CONFIG
+                        Specify path to config file path, relative to working
+                        directory, not required if using default config.
+  -lf LOG_FILE, --log_file LOG_FILE
+                        Set log file path, absolute or relative to working
+                        dir. (default: ./Logs/mtsv_{COMMAND}_{TIMESTAMP}.log)
+  -t THREADS, --threads THREADS
+                        Number of worker threads to spawn. (default: 4)
+
 ```
-
-
 
