@@ -1,16 +1,161 @@
 # Overview
-The binning process begins with `MTSv-readprep` which runs quality-control on sequencing reads, ensures that queries are the same length, and combines multiple FASTQ files into a FASTA formatted file. Next, `MTSv-binner` runs on each index chunk (created in [Sequence Download and Setup](https://github.com/FofanovLab/MTSv/wiki/Sequence-Download-and-Setup-Quick-Start-Guide) ) and identifies all the taxa (within the chunk) that are associated with each read. The binning data from each chunk is combined in `MTSv-collapse` and then the signature reads (those that are unique to a single taxa --up to a certain taxonomic level) are identified in `MTSv-inform`.
+The main MTSv pipeline is run with the `mtsv` command. Which provides a list of subcommands.
+```
+$ mtsv
+usage: mtsv [-h] COMMAND ...
+
+Metagenomic analysis pipeline
+
+optional arguments:
+  -h, --help  show this help message and exit
+
+commands:
+  COMMAND     Pipeline Commands
+    init      initializes a directory with a pre-filled parameters file
+    analyze   Run statisical analysis
+    binning   Metagenomics binning
+    readprep  Read fragment deduplication (FASTQ -> FASTA), quality control
+              comming soon.
+    summary   Find signature hits and summarize findings
+    extract   Get query sequences associated with a given taxid
+    pipeline  Run complete pipeline from readprep to summary
+```
+## Pipeline Commands
+1. [Init](#init)
+2. [Readprep](#readprep)
+3. [Binning](#binning)
+4. [Summary](#summary)
+5. [Pipeline](#pipeline)
+6. [Analyze](#analyze)
+7. [Extract](#extract)
+
+## Init
+Typically, a new pipeline run should start with `mtsv init`. This command generates a new config file, pre-filled with default values and with required values indicated. A config file is not required to run the pipeline commands but it is recommended if you need to make a lot of changes to the default values. 
+```
+$ mtsv init --help
+usage: mtsv init [-h] [-c CONFIG] [-wd WORKING_DIR]
+
+optional arguments:
+  -h, --help            show this help message and exit
+  -c CONFIG, --config CONFIG
+                        Specify path to write config file, not required if
+                        using default config (Default: ./mtsv.cfg)
+  -wd WORKING_DIR, --working_dir WORKING_DIR
+                        Specify working directory to place output. (default:
+                        ./)
+```
+
+## Readprep
+New read datasets should first be passed to `mtsv readprep`. This step generates query sequences from the reads that are all the same length, and combines queries from multiple FASTQ files into a single FASTA formatted file of deduplicated query sequences (Read quality control is coming soon, but for now, ensure that the reads have been run through any necessary quality control steps before submitting to `mtsv readprep`). 
+```
+$ mtsv readprep --help
+usage: mtsv readprep [-h] --fastq FASTQ [FASTQ ...] [--fasta FASTA]
+                     [--trim_mode {lcd,segment}] [--kmer KMER]
+                     [-wd WORKING_DIR] [-c CONFIG] [-lf LOG_FILE] [-t THREADS]
+
+Additional Snakemake commands may also be provided
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --fastq FASTQ [FASTQ ...]
+                        Path(s) to FASTQ files to deduplicate, absolute path
+                        or relative to working dir. [REQUIRED]
+  --fasta FASTA         Path to FASTA query file produced by readprep.
+                        (default: ./QueryFastas/queries.fasta)
+  --trim_mode {lcd,segment}
+                        --lcd takes first N bases of each read, where N =
+                        shortest read length in FASTQ --segment takes
+                        subsequent N length sequences of each read (set N with
+                        --kmer) Choices are ['lcd', 'segment'] (default:
+                        segment)
+  --kmer KMER           Set size of each read segment for segment trim mode.
+                        (default: 50)
+  -wd WORKING_DIR, --working_dir WORKING_DIR
+                        Specify working directory to place output. (default:
+                        ./)
+  -c CONFIG, --config CONFIG
+                        Specify path to config file path, relative to working
+                        directory, not required if using default config.
+  -lf LOG_FILE, --log_file LOG_FILE
+                        Set log file path, absolute or relative to working
+                        dir. (default: ./Logs/mtsv_{COMMAND}_{TIMESTAMP}.log)
+  -t THREADS, --threads THREADS
+                        Number of worker threads to spawn. (default: 4)
+```
+The paths to the FASTQ files are required and can contain wildcards at the command line and in the config file. The output FASTA file will be placed, by default, into `QueryFasta/queries.fasta` in the provided working directory. There are currently 2 different trim modes (1) `--lcd` which takes the first N bases of each read where N is determined by the smallest read in all of the read sets provided (2) `--segment` chops each read into as many `--kmer` sized segments that are available given the read's length.
+
+## Binning
+Running the `mtsv binning` command will start the binning process on each fm-index file (created in [Sequence Download and Setup](https://github.com/FofanovLab/MTSv/wiki/Sequence-Download-and-Setup-Quick-Start-Guide) ) and will identify all of the taxa (within the index) that are associated with each query sequence. The binning data from each index will then be combined into a single file (`/Binning/merged.clp` by default). 
+```
+$ mtsv binning --help
+usage: mtsv binning [-h] [--binning_mode {fast,efficient,sensitive}]
+                    [--fasta FASTA] [--database_config DATABASE_CONFIG]
+                    [--binning_outpath BINNING_OUTPATH]
+                    [--merge_file MERGE_FILE] [--edits EDITS]
+                    [--seed_size SEED_SIZE] [--min_seeds MIN_SEEDS]
+                    [--seed_gap SEED_GAP] [-wd WORKING_DIR] [-c CONFIG]
+                    [-lf LOG_FILE] [-t THREADS]
+
+Additional Snakemake commands may also be provided
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --binning_mode {fast,efficient,sensitive}
+                        Set recommended parameters for SEED_SIZE, MIN_SEEDS,
+                        SEED_GAP for fast (more misses, fast runtime),
+                        efficient (med misses, med runtime) or sensitive (few
+                        misses, slow) runs. fast=17,5,2, efficient=14,4,2,
+                        sensitive=11,3,1. Passing values for the SEED_SIZE,
+                        MIN_SEEDS or SEED_GAP parameters will override these
+                        settings. Choices are ['fast', 'efficient',
+                        'sensitive'] (default: efficient)
+  --fasta FASTA         Path to FASTA query file produced by readprep.
+                        (default: ./QueryFastas/queries.fasta)
+  --database_config DATABASE_CONFIG
+                        Path to sequence database configuration json. [REQUIRED]
+  --binning_outpath BINNING_OUTPATH
+                        Path to write binning files to. (default: ./Binning/)
+  --merge_file MERGE_FILE
+                        Merged binning output file. (WARNING avoid moving
+                        output files from their original directory, downstream
+                        processes rely on meta data (.params file) in
+                        directory) (default: ./Binning/merged.clp)
+  --edits EDITS         Edit distance to tolerate in matched reference sites
+                        (default: 3)
+  --seed_size SEED_SIZE
+                        Exact match query size. Overrides binning mode
+                        setting.
+  --min_seeds MIN_SEEDS
+                        Minimum number of seeds to perform alignment of a
+                        candidate site. Overrides binning mode setting.
+  --seed_gap SEED_GAP   Gap between seeds used for initial exact match.
+                        Overrides binning mode setting.
+  -wd WORKING_DIR, --working_dir WORKING_DIR
+                        Specify working directory to place output. (default:
+                        /home/tf362/MTSv)
+  -c CONFIG, --config CONFIG
+                        Specify path to config file path, relative to working
+                        directory, not required if using default config.
+  -lf LOG_FILE, --log_file LOG_FILE
+                        Set log file path, absolute or relative to working
+                        dir. (default: ./Logs/mtsv_{COMMAND}_{TIMESTAMP}.log)
+  -t THREADS, --threads THREADS
+                        Number of worker threads to spawn. (default: 4)
+
+```
+To run `mtsv binning` you must provide the query sequence FASTA (which by default looks for `./QueryFastas/queries.fasta` and raises an exception if the file is not present) and the paths to the fm-indexes which can be found in the database_config. When a new sequence database is build, the database configuration file will be updated so that the default points to the most recent `database_config` json file. However, if you are using previously built sequence databases you must provide the path to the configuration json file. The output will be a number of .bn files and a merged.clp file with all of the .bn files combined. **NOTE: Avoid moving or renaming any output files.** A `.params` metadata file is included in the directory and is used in downstream processing to provide required metadata.
+
+
+## Summary
+
+
+
+
+and then the signature reads (those that are unique to a single taxa --up to a certain taxonomic level) are identified in `MTSv-inform`.
 
 The results of the binning process are analyzed using two python scripts: `MTSv-summary` and `MTSv-extract`. `MTSv-summary` outputs, for each taxa, the number of signature reads that aligned. `MTSv-extract` allows all the reads that aligned to a given taxa to be extracted and saved to a file.
 
-## Binning
-1. [Readprep](#readprep)
-2. [Binning Taxa](#binning-taxa)
-3. [Collapse](#collapsing-chunks)
-4. [Find Signature Reads](#finding-signature-reads)
-## Analysis
-1. [Summary](#mtsv-summary)
-2. [Extract](#mtsv-extract)
+
 
 # Binning
 ## Readprep
