@@ -29,7 +29,8 @@ The database command performs the download and building of a FASTA datastore. Th
    * --download_only &nbsp;&nbsp;&nbsp;&nbsp; Only performs the downloading on required files
    * --build_only &nbsp;&nbsp;&nbsp;&nbsp; Requires a path created using download_only. Build FASTA datastores
    * --thread &nbsp;&nbsp;&nbsp;&nbsp; Specify available cores
-####Example
+
+#### Example
 The following command would download the flat files from genbank and Chromosome into a directory in the working directory called today using 8 connections
 ```
 mtsv_setup database --path today --thread 8 --download_only --includedb "Complete Genome" genbank
@@ -65,7 +66,7 @@ By default this module will split genbank sequence data into 12 TaxID partitions
 
 The formatting convention used can be thought of as a list of set operations between comma separated TaxIDs to include and exclude. For example, a Partition of Bacilli(91061) without B. anthracis(1392) or B. cereus(1396) could be specified with the string "91061-1396,1392". The "-" denotes the difference set operation and can be left out if no exclusion is desired.
 
-####Example
+#### Example
 The following command would build 3 fm-indices using B. cereus, B. anthracis and a combination of them. Using the complete genome assemblies with 2 cores 
 ```
 mtsv_setup custom_db --path today --thread 2 --partition 1396 1392 1396,1392 --customdb "Complete Genome"
