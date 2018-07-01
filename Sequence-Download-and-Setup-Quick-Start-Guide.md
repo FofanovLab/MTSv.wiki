@@ -28,3 +28,30 @@ The database command performs the download and building of a FASTA datastore. Th
        - The respective FASTA datastores will be roughly 250GB, 90GB, 500GB, 2TB
    * --download_only &nbsp;&nbsp;&nbsp;&nbsp; Only performs the downloading on required files
    * --build_only &nbsp;&nbsp;&nbsp;&nbsp; Requires a path created using download_only. Build FASTA datastores
+   * --thread &nbsp;&nbsp;&nbsp;&nbsp; Specify available cores
+## custom_db 
+The custom_db command partitions sequence . The available optional commands are:
+   * --path &nbsp;&nbsp;&nbsp;&nbsp; specify the location of directory to be built by database command
+   * --customdb &nbsp;&nbsp;&nbsp;&nbsp; list of sources to create fm-indices [default "genbank"]
+   * --rollup_rank &nbsp;&nbsp;&nbsp;&nbsp; Taxonomic rank to associate a sequences to. Options are "species", "genus", and "family". [default "species"]
+   * --chunk_size &nbsp;&nbsp;&nbsp;&nbsp; Specify the GB size of FASTA files fm-indices are built from the indices will be 15 to 20 times this size. [default 2]
+   * --overwrite &nbsp;&nbsp;&nbsp;&nbsp; Force rebuild of partitions
+   * --thread &nbsp;&nbsp;&nbsp;&nbsp; Specify available cores
+   * --partitions &nbsp;&nbsp;&nbsp;&nbsp; list if TaxIDs to include minus TaxIDs to exclude in a desired fm-index see below for formatting and default explanation
+ 
+### Partitions
+By default this module will split genbank sequence data into 12 TaxID partitions.
+   * "2,2157" &nbsp;&nbsp;&nbsp;&nbsp; All Bacteria (Bacteria and Archaea)
+   * "10239,12884" &nbsp;&nbsp;&nbsp;&nbsp;  All Viruses (Viruses and Viroids)
+   * "28384" &nbsp;&nbsp;&nbsp;&nbsp; Other Sequences (Other and synthetic sequences)
+   * "2759-33090,4751,7742" &nbsp;&nbsp;&nbsp;&nbsp; Eukaryotes minus plants, fungi, vertebrates
+   * "33090" &nbsp;&nbsp;&nbsp;&nbsp; Plants
+   * "4751" &nbsp;&nbsp;&nbsp;&nbsp; Fungi
+   * "7742-9443,9397,9913,9615" &nbsp;&nbsp;&nbsp;&nbsp; Vertebrates minus primates, Chiroptera, Bos taurus, Canis lupus  
+   * "9443-9606" &nbsp;&nbsp;&nbsp;&nbsp; Primates minus humanBos Taurus 
+   * "9397" &nbsp;&nbsp;&nbsp;&nbsp; Chiroptera (Bats)
+   * "9913" &nbsp;&nbsp;&nbsp;&nbsp; Bos taurus (Cow)
+   * "9615" &nbsp;&nbsp;&nbsp;&nbsp; Canis lupus familiaris (Dog) 
+   * "9606" &nbsp;&nbsp;&nbsp;&nbsp; Homo sapiens 
+
+The formatting convention used can be thought of as a list of set operations between comma separated TaxIDs to include and exclude. For example, a Partition of Bacilli(91061) without B. anthracis(1392) or B. cereus(1396) could be specified with the string "91061-1396,1392". The "-" denotes the difference set operation and can be left out if no exclusion is desired.
