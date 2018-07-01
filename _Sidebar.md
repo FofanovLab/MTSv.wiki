@@ -3,7 +3,6 @@
 ## **Quick Start Guides**
 ### [Sequence Download and Setup][download]
 ### [Binning and Analysis][binning]
-## [Custom Databases][custom]
 ## [Development][dev]
 
 [home]: https://github.com/FofanovLab/MTSv/wiki
