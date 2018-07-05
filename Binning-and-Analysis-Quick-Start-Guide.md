@@ -20,7 +20,7 @@ commands:
     extract   Get query sequences associated with a given taxid
     pipeline  Run complete pipeline from readprep to summary
 ```
-Most of the commands in the pipeline will run a snakemake file and therefore accept most snakemake commands in addition to the commands listed. The exception is `--config` or `-c` and `--configfile`. See [snakemake](https://snakemake.readthedocs.io/en/stable/executable.html) documentation for more details. 
+Most of the commands in the pipeline will run a snakemake file and therefore accept most snakemake commands (except for `--config` or `-c` and `--configfile`) in addition to the commands listed. See our [Snakemake Tips](https://github.com/FofanovLab/MTSv/wiki/Snakemake-Tips) or the [Snakemake Documentation](https://snakemake.readthedocs.io/en/stable/executable.html) for more details.
 
 ## Pipeline Commands
 1. [Init](#init)
