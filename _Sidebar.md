@@ -1,8 +1,15 @@
 ## [Home][home]
 ## [Installation][install]
+
+***
+
 ## **Quick Start Guides**
 ### [Sequence Download and Setup][download]
 ### [Binning and Analysis][binning]
+### [Snakemake Tips][snakemake]
+
+***
+
 ## [Development][dev]
 
 [home]: https://github.com/FofanovLab/MTSv/wiki
@@ -11,3 +18,4 @@
 [binning]: https://github.com/FofanovLab/MTSv/wiki/Binning-and-Analysis-Quick-Start-Guide
 [custom]: https://github.com/FofanovLab/MTSv/wiki/Making-custom-sequence-database
 [dev]: https://github.com/FofanovLab/MTSv/wiki/Development
+[snakemake]: https://github.com/FofanovLab/MTSv/wiki/Snakemake-Tips
