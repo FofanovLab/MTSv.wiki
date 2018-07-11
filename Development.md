@@ -8,6 +8,10 @@ Build
 ```
 conda build MTSv -c tara_furstenau -c bioconda -c etetoolkit -c conda-forge python=3.6
 ```
+Install local version
+```
+conda install mtsv --use-local
+```
 
 To generate the internal rust documentation:  
 Ensure that rust is installed, to install with conda 
