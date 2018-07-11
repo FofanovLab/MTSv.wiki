@@ -233,13 +233,15 @@ R2_2_0:1392
 Each of the previous commands (`readprep`, `binning`, `summary`) represent good checkpoints in the pipeline where the output can be fed into the next step, using different parameters, with out having to start at the beginning. Alternatively, the `mtsv pipeline` allows all three of these steps to be run with one command. 
 
 ## Analyze
-`mtsv analyze` runs statistical analysis on the summary output. This analysis first finds the expected proportion of [unique signature hits]/[total unique hits] for each of the candidate taxa. First, candidate taxa are identified from the `summary.csv` and include any taxa that had greater than `signature_cutoff` unique signature hits. The sequence data for each candidate taxa is pulled from the database and `n_kmers` kmers are randomly drawn to represent a query set. The size of the kmer is determined by the size of the query sequences used to generate the `summary.csv` file. These queries are then passed through the pipeline again > `binning` > `summary`, using the same parameters as the original run. From the summary output the expected ratio is calculated for each candidate taxa and compared to the ratio in the actual dataset. The difference between the expected and observed values are reported as a p-value and Cohen's h in the `analysis.csv` file.
+`mtsv analyze` runs statistical analysis on the summary output. This analysis first finds the expected proportion of [unique signature hits]/[total unique hits] for each of the candidate taxa. First, candidate taxa are identified from the `summary.csv` file and include any taxa that had greater than `signature_cutoff` unique signature hits. The sequence data for each candidate taxa is pulled from the sequence database and `n_kmers` kmers are randomly drawn to represent a query set. The size of the kmer is determined by the size of the query sequences used to generate the `summary.csv` file. These queries are then passed through the pipeline again > `binning` > `summary`, using the same parameters as the original run. From the summary output, the expected ratio is calculated for each candidate taxa and compared to the ratio in the actual dataset. The difference between the expected and observed values are reported as a p-value and Cohen's h in the `analysis.csv` file.
 ```
 $ mtsv analyze --help
 usage: mtsv analyze [-h] [--analysis_file ANALYSIS_FILE]
-                    [--signature_cutoff SIGNATURE_CUTOFF]
                     [--summary_file SUMMARY_FILE] [--n_kmers N_KMERS]
-                    [-wd WORKING_DIR] [-c CONFIG] [-lf LOG_FILE] [-t THREADS]
+                    [--signature_cutoff SIGNATURE_CUTOFF]
+                    [--can_taxa_list CAN_TAXA_LIST]
+                    [--use_database USE_DATABASE] [-wd WORKING_DIR]
+                    [-c CONFIG] [-lf LOG_FILE] [-t THREADS]
 
 Additional Snakemake commands may also be provided
 
@@ -248,18 +250,28 @@ optional arguments:
   --analysis_file ANALYSIS_FILE
                         File to write output. (default:
                         ./Analysis/analysis.csv)
-  --signature_cutoff SIGNATURE_CUTOFF
-                        Run analysis only for taxa with unique signature hits
-                        that are greater than SIGNATURE CUTOFF. (default: 20)
   --summary_file SUMMARY_FILE
                         Path to summary output (default:
                         ./Summary/summary.csv)
   --n_kmers N_KMERS     Up to N_KMERS random kmers will be generated for each
                         of the candidate taxa. These will be used to estimate
                         expected values. (default: 100000)
+  --signature_cutoff SIGNATURE_CUTOFF
+                        Run analysis only for taxa with unique signature hits
+                        that are greater than SIGNATURE_CUTOFF. (default: 20)
+  --can_taxa_list CAN_TAXA_LIST
+                        Provide a custom list of candidate taxa instead of
+                        calculating candidates based SIGNATURE_CUTOFF of
+                        unique signature hits. Should be a file with taxids
+                        listed in a single column.
+  --use_database USE_DATABASE
+                        If (T)rue, use previously calculated expected values
+                        where available. If (F)alse, all expected values will
+                        be recalculated and used to update the database.
+                        (default: T)
   -wd WORKING_DIR, --working_dir WORKING_DIR
                         Specify working directory to place output. (default:
-                        /home/tf362/MTSv)
+                        ./)
   -c CONFIG, --config CONFIG
                         Specify path to config file path, relative to working
                         directory, not required if using default config.
@@ -269,6 +281,9 @@ optional arguments:
   -t THREADS, --threads THREADS
                         Number of worker threads to spawn. (default: 4)
 ```
+An expected value flat database is built up from each analysis run to save previously calculated expected values so that they do not have to be calculated again. This database includes all of the parameters that were used to generate the expected value and they will only be used when the parameters match those of the current run. By default, values from this database will be inserted for candidate taxa when they are available, if you wish to avoid using these stored values or want to recalculate them, pass `--use_database F`.  
+
+Passing a file to `--can_taxa_list` allows you to customize the taxa that are used in the analysis. These taxa will be used instead of the taxa retrieved from the `summary.csv` file that meet the `--signature_cutoff`. Currently, `analyze` will only run for species level taxa. 
 ## Extract
 `mtsv extract` extracts all queries that aligned to a given taxa for use in other downstream analyses. `extract` takes in a `merged.clp` file and for each taxid in `taxids` produces an FASTA file with all the queries that aligned to that taxid. By default, the FASTA will contain queries from all of the samples but the samples can be split up by passing `--by_sample T`. By default, any descendants of the provided taxid will be included in the search but if you want only exact matches to the taxid, pass `--descendants F`. 
 ```
