@@ -91,4 +91,6 @@ Snakemake locks the working directory when it is running and, in the event that 
 ## Incomplete Files Exception
 When an error occurs during execution, Snakemake recognizes the error and deletes incomplete files. If the process is terminated unexpectedly, such that Snakemake cannot delete the files, they will be marked in the metadata as incomplete. When the process is restarted, the incomplete files are detected and must be handled before restarting. The two options are `--rerun-incomplete`, which will delete the files, and `--cleanup-metadata`, which will reset the metadata to ignore the incomplete status. Either of these options just need to be appended to the original MTSv command that produced the exception.
 
+## Nothing to be done (even when parameters change)
+Snakemake does not always catch when parameters change and may therefore claim that nothing needs to be done for certain rules. If this occurs, rerun the same command but add `--force` or `--forceall` to ensure the rules are rerun with the new parameters.
 
