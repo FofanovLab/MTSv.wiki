@@ -281,7 +281,7 @@ optional arguments:
   -t THREADS, --threads THREADS
                         Number of worker threads to spawn. (default: 4)
 ```
-An expected value flat database is built up from each analysis run to save previously calculated expected values so that they do not have to be calculated again. This database includes all of the parameters that were used to generate the expected value and they will only be used when the parameters match those of the current run. By default, values from this database will be inserted for candidate taxa when they are available, if you wish to avoid using these stored values or want to recalculate them, pass `--use_database F`.  
+An expected value flat database is built up from each analysis run (per user) to save previously calculated expected values so that they do not have to be calculated again. This database includes all of the parameters that were used to generate the expected value and they will only be used when the parameters match those of the current run. By default, values from this database will be inserted for candidate taxa when they are available, if you wish to avoid using these stored values or want to recalculate them, pass `--use_database F`.  
 
 Passing a file to `--can_taxa_list` allows you to customize the taxa that are used in the analysis. These taxa will be used instead of the taxa retrieved from the `summary.csv` file that meet the `--signature_cutoff`. Currently, `analyze` will only run for species level taxa. 
 ## Extract
