@@ -57,6 +57,12 @@ Each step of the pipeline is broken up into a number of different Snakemake rule
         "time" : "1:00:00",
         "mem" : 30000
     },
+    "summary_report" :
+    {
+	"job-name": "summary_report",
+        "time": "2:00:00",
+        "mem": 256000
+    },
     "analyze":
     {
         "job-name": "analyze",
