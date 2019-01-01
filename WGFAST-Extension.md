@@ -249,6 +249,77 @@ Tree:
                         (default: None)
 ```
 
+## Run WG-FAST with MTSv
 
+### Usage
+```
+$ mtsv_plugin wgfast --help
+usage: mtsv-plugin wgfast [-h] [--extract_path EXTRACT_PATH] --taxids TAXIDS
+                          [--input_hits INPUT_HITS] [--by_sample BY_SAMPLE]
+                          [--descendants DESCENDANTS] --reference_directory
+                          REFERENCE_DIRECTORY [--wgfast_output WGFAST_OUTPUT]
+                          [--coverage COVERAGE] [--proportion PROPORTION]
+                          [--keep KEEP] [--subsample SUBSAMPLE]
+                          [--subnums SUBNUMS] [--doc DOC] [--temp TEMP]
+                          [--fudge_factor FUDGE_FACTOR]
+                          [--only_subs ONLY_SUBS]
+                          [--model {GTRGAMMA,ASC_GTRGAMMA,GTRCAT,ASC_GTRCAT}]
+                          [--gatk_method {EMIT_ALL_CONFIDENT_SITES,EMIT_ALL_SITES}]
+                          [--wd WD] [-c CONFIG] [-lf LOG_FILE] [-t THREADS]
 
+Additional Snakemake commands may also be provided
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --extract_path EXTRACT_PATH
+                        Directory to place extracted reads from MTSv pipeline.
+                        (default: ./Extracted_Reads/)
+  --taxids TAXIDS       Taxid to extract. [REQUIRED]
+  --input_hits INPUT_HITS
+                        Path to either merged binning output or signature hits
+                        file. The merged file should be passed if all query
+                        hits should be extracted and the signature hits file
+                        should be passed if only signature queries are
+                        desired. (default: ./Binning/merged.clp)
+  --by_sample BY_SAMPLE
+                        Breakdown extracted queries by sample. (default: T)
+  --descendants DESCENDANTS
+                        Include all descendant taxa in extracted queries.
+                        Queries may be extracted before roll up, so by
+                        default, descendant taxa will be included in search if
+                        a higher level taxid is provided. If False, only exact
+                        matches to taxid will be returned. (default: T)
+  --reference_directory REFERENCE_DIRECTORY
+                        Path to reference file directory. Should be path to
+                        WGFast database the corresponds to extracted taxid.
+                        [REQUIRED]
+  --wgfast_output WGFAST_OUTPUT
+                        Path to place wgfast output (default: ./WGFast/)
+  --coverage COVERAGE   minimum SNP coverage required to be called a SNP
+                        (default: 3)
+  --proportion PROPORTION
+                        proportion of alleles to be called a SNP (default:
+                        0.9)
+  --keep KEEP           Keep temp files? (default: F)
+  --subsample SUBSAMPLE
+                        Run subsample routine? (default: T)
+  --subnums SUBNUMS     Number of subsamples to process (default: 100)
+  --doc DOC             Run depth of coverage on all files? (default: T)
+  --temp TEMP           Temporary directory for GATK analysis (default:
+                        ./WGFast/tmp)
+  --fudge_factor FUDGE_FACTOR
+                        How close does a subsample have to be from true
+                        placement? (default: 0.1)
+  --only_subs ONLY_SUBS
+                        Only run sub-sample routine and exit? (default: F)
+  --model {GTRGAMMA,ASC_GTRGAMMA,GTRCAT,ASC_GTRCAT}
+                        Which model to run with raxml. Choices are
+                        ['GTRGAMMA', 'ASC_GTRGAMMA', 'GTRCAT', 'ASC_GTRCAT']
+                        (default: ASC_GTRGAMMA)
+  --gatk_method {EMIT_ALL_CONFIDENT_SITES,EMIT_ALL_SITES}
+                        How to call GATK? Choices are
+                        ['EMIT_ALL_CONFIDENT_SITES', 'EMIT_ALL_SITES']
+                        (default: EMIT_ALL_CONFIDENT_SITES)
+  --wd WD, -wd WD, --working_dir WD
+```
 
