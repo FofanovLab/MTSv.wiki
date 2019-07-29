@@ -4,7 +4,7 @@ conda activate [ENV_NAME]
 ```
 
 # Quick Start
-The oneclick option will run the download, sequence decompression/parsing, sequence partitioning and fm-index building using default options. If the '--path' is not specified a folder with current date will be created in the working directory. The '--thread' option can be used to specify the total cores available 
+The oneclick option will run the download, sequence decompression/parsing, sequence partitioning, and fm-index building using default options. If the '--path' is not specified a folder with current date will be created in the working directory. The '--thread' option can be used to specify the total number of cores available for use by MTSv. 
 ```
 mtsv_setup oneclick
 ```
@@ -58,7 +58,7 @@ By default this module will split genbank sequence data into 12 TaxID partitions
    * "33090" &nbsp;&nbsp;&nbsp;&nbsp; Plants
    * "4751" &nbsp;&nbsp;&nbsp;&nbsp; Fungi
    * "7742-9443,9397,9913,9615" &nbsp;&nbsp;&nbsp;&nbsp; Vertebrates minus primates, Chiroptera, Bos taurus, Canis lupus  
-   * "9443-9606" &nbsp;&nbsp;&nbsp;&nbsp; Primates minus humanBos Taurus 
+   * "9443-9606" &nbsp;&nbsp;&nbsp;&nbsp; Primates minus Homo sapiens 
    * "9397" &nbsp;&nbsp;&nbsp;&nbsp; Chiroptera (Bats)
    * "9913" &nbsp;&nbsp;&nbsp;&nbsp; Bos taurus (Cow)
    * "9615" &nbsp;&nbsp;&nbsp;&nbsp; Canis lupus familiaris (Dog) 
