@@ -48,7 +48,7 @@ optional arguments:
 ```
 
 ## Readprep
-New read datasets should first be passed to `mtsv readprep`. This step generates query sequences from the reads that are all the same length, and combines queries from multiple FASTQ files into a single FASTA formatted file of deduplicated query sequences (Read quality control is coming soon, but for now, ensure that the reads have been run through any necessary quality control steps before submitting to `mtsv readprep`). 
+New read datasets should first be passed to `mtsv readprep`. This step generates query sequences that are all the same length from the reads. Readprep also combines queries from multiple FASTQ files into a single FASTA formatted file of deduplicated query sequences (Read quality control is coming soon, but for now, ensure that the reads have been run through any necessary quality control steps before submitting to `mtsv readprep`). 
 ```
 $ mtsv readprep --help
 usage: mtsv readprep [-h] --fastq FASTQ [FASTQ ...] [--fasta FASTA]
@@ -84,7 +84,7 @@ optional arguments:
   -t THREADS, --threads THREADS
                         Number of worker threads to spawn. (default: 4)
 ```
-The paths to the FASTQ files are required and can contain wildcards at the command line and in the config file. The output FASTA file will be placed, by default, into `QueryFasta/queries.fasta` in the provided working directory. There are currently 2 different trim modes (1) `--lcd` which takes the first N bases of each read where N is determined by the smallest read in all of the read sets provided (2) `--segment` chops each read into as many `--kmer` sized segments that are available given the read's length. The output will contain query reads with headers in the format `R_COUNT1_COUNT2_COUNT3`, where each count corresponds to the number of times that query read was found in each FASTQ file, in the order they were passed as arguments.
+The paths to the FASTQ files are required and can contain wildcards at the command line and in the config file. The output FASTA file will be placed, by default, into `QueryFasta/queries.fasta` in the provided working directory. There are currently 2 different trim modes: (1) `--lcd` which takes the first N bases of each read where N is determined by the smallest read in all of the read sets provided and (2) `--segment` which chops each read into as many `--kmer` sized segments as are available given the read's length. The output will contain query reads with headers in the format `R_COUNT1_COUNT2_COUNT3`, where each count corresponds to the number of times that query read was found in each FASTQ file, in the order they were passed as arguments.
 
 ## Binning
 Running the `mtsv binning` command will start the binning process on each fm-index file (created in [Sequence Download and Setup](https://github.com/FofanovLab/MTSv/wiki/Sequence-Download-and-Setup-Quick-Start-Guide) ) and will identify all of the taxa (within the index) that are associated with each query sequence. The binning data from each index will then be combined into a single file (`/Binning/merged.clp` by default). 
