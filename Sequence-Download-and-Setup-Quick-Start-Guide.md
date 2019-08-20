@@ -2,6 +2,10 @@
 ```
 conda activate [ENV_NAME]
 ```
+or
+```
+source activate [ENV_NAME]
+```
 
 # Quick Start
 The oneclick option will run the download, sequence decompression/parsing, sequence partitioning, and fm-index building using default options. If the '--path' is not specified a folder with current date will be created in the working directory. The '--thread' option can be used to specify the total number of cores available for use by MTSv. 
