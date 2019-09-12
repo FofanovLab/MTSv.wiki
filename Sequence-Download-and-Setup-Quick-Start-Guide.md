@@ -43,12 +43,17 @@ mtsv_setup database --path today --thread 8 --download_only --includedb "Complet
 ```
 The following command will build a FASTA datastore from a file list of GenBank flat files. The filename of the ff_list will be used to identify the datastore and can used with customdb argument in custom_db. The arguments build_only,path, taxonomy_path and ff_list are required to create the database fom a file list.
 ```
-mtsv_setup database --path today --thread 4 --build_only --includedb --taxonomy_path pub/taxonomy/ --ff_list files.txt
+mtsv_setup database --path today --thread 4 --build_only --taxonomy_path pub/taxonomy/ --ff_list files.txt
 ```
 The following command would build a FASTA datastore using the Complete Genome download in the previous command using 4 cores. 
 ```
 mtsv_setup database --path today --thread 4 --build_only --includedb "Complete Genome"
 ```
+The following command would build a FASTA datastore using the database built for the files.txt in the previous command using 4 cores. 
+```
+mtsv_setup database --path today --thread 4 --build_only --includedb files
+```
+
 ## custom_db 
 The custom_db command partitions sequence . The available optional commands are:
    * --path &nbsp;&nbsp;&nbsp;&nbsp; specify the location of directory to be built by database command
