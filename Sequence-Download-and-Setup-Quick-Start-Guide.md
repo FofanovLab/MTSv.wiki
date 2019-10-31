@@ -13,7 +13,13 @@ The oneclick option will run the download, sequence decompression/parsing, seque
 mtsv_setup oneclick
 ```
 
-# Processing Steps
+# Use Cases Examples
+1. [Default partitioning of selected database](Default-Partitioning-of-Selected-Database)
+2. [Default databases with custom partitions](Default-Databases-with-Custom-Partitions)
+3. [Transferring to air gapped systems](Transferring-to-Air-Gapped-Systems)
+4. [Custom database from NCBI Flatfile list](Custom-Database-from-NCBI-Flatfile-List)
+5. [Miscellaneous Examples](#examples)
+# Explanation of Processing Steps
 MTSv makes use of NCBI GenBank and RefSeQ FASTA format sequences for it's alignment-based classification algorithm. 
 This portion of the pipeline is split into two modules database and custom_db .The first module, database, automates the 
 download, decompression and parsing of GenBank flat files from NCBIs FTP website. The second module, custom_db, 
@@ -35,6 +41,7 @@ from the FTP site.
 The default files downloaded are the latest [GenBank Release](https://www.ncbi.nlm.nih.gov/genbank/release/) and genome 
 assemblies from GenBank/RefSeq given the assembly_level of Complete Genome, Chromosome and Scaffold. Future development 
 will allow for selective download of these databases. The files needed to build the NCBI Taxonomy are also downloaded.
+
 # Commands
 ## database 
 The database command performs the download and building of a FASTA datastore. The available optional commands are:
@@ -46,6 +53,7 @@ The database command performs the download and building of a FASTA datastore. Th
    * --thread &nbsp;&nbsp;&nbsp;&nbsp; Specify available cores
    * --ff_list &nbsp;&nbsp;&nbsp;&nbsp; Used with build_only to create a local database from a filelist of GenBank Flat files
    * --taxonomy_path &nbsp;&nbsp;&nbsp;&nbsp; Used with build_only and should be a local mirror of ftp://ftp.ncbi.nih.gov/pub/taxonomy/ directory
+
 
 #### Examples
 The following command would download the flat files from genbank and Chromosome into a directory in the working directory called today using 8 connections
