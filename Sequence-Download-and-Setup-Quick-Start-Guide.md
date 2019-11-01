@@ -17,7 +17,7 @@ mtsv_setup oneclick
 1. [Default partitioning of selected database](Default-Partitioning-of-Selected-Database)
 2. [Default databases with custom partitions](Default-Databases-with-Custom-Partitions)
 3. [Transferring to air gapped systems](Transferring-to-Air-Gapped-Systems)
-4. [Custom database from NCBI Flatfile list](Custom-Database-from-NCBI-Flatfile-List)
+4. [Default Partitions from Custom Flat files List](Default-Partitions-from-Custom-Flat-files-List)
 5. [Miscellaneous Examples](#examples)
 # Explanation of Processing Steps
 MTSv makes use of NCBI GenBank and RefSeQ FASTA format sequences for it's alignment-based classification algorithm. 
