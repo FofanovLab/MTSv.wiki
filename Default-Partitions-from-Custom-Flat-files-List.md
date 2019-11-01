@@ -19,7 +19,7 @@ mtsv_setup database --path today --thread 4 --build_only --taxonomy_path pub/tax
 or unzipped).
 
 ### Step 4:
-Create FM-indexes consisting of default taxonomic partitions described [[ here | MTSv.wiki/Sequence-Download-and-Setup-Quick-Start-Guide#partitions]].
+Create FM-indexes consisting of default taxonomic partitions described [[ here | Sequence-Download-and-Setup-Quick-Start-Guide#partitions]].
 ```
 mtsv_setup custom_db --path today --thread 4 --customdb files                   
 ```
