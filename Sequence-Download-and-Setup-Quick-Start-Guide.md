@@ -13,7 +13,7 @@ The oneclick option will run the download, sequence decompression/parsing, seque
 mtsv_setup oneclick
 ```
 
-# Use Cases Examples
+# Examples (Possible Use Cases)
 1. [Default databases with custom partitions](Default-Databases-with-Custom-Partitions)
 2. [Custom partitioning of selected database](Custom-Partitioning-of-Selected-Database)
 3. [Transferring to air gapped systems](Transferring-to-Air-Gapped-Systems)
