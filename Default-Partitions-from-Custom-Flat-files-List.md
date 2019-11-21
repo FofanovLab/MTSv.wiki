@@ -15,7 +15,7 @@ will be used to identify the datastore and can used with the `--customdb` argume
 mtsv_setup database --path today --thread 4 --build_only --taxonomy_path pub/taxonomy/ --ff_list files.txt
 ```
 #### Example of Flatfile file list:
-- [filelist.txt](filelist.txt) example. The file should contain absolute paths to the desired GenBank Flat files (The flat files maybe zipped or unzipped).
+- [filelist.txt](filelist.txt). The file should contain absolute paths to the desired GenBank Flat files (The flat files maybe zipped or unzipped).
 
 ### Step 4:
 Create FM-indexes consisting of default taxonomic partitions described 
