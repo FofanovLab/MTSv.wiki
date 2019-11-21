@@ -43,7 +43,8 @@ assemblies from GenBank/RefSeq given the assembly_level of Complete Genome. The 
 and Contig may also be specified. The files needed to build the NCBI Taxonomy are also downloaded.
 
 # Commands
-## database 
+## database
+`mtsv_setup database [arguments]`
 The database command performs the download and building of a FASTA datastore. The available optional commands are:
    * --path &nbsp;&nbsp;&nbsp;&nbsp; specify the location of directory to be built [default: Creates a folder of current date in working directory]
    * --includedb &nbsp;&nbsp;&nbsp;&nbsp; list of sequence sources to download [default contains "genbank", "Complete Genome", "Chromosome", "Scaffold"]
@@ -58,6 +59,7 @@ The database command performs the download and building of a FASTA datastore. Th
 #### See Examples 1, 2, and 4 above.
 
 ## custom_db 
+`mtsv_setup custom_db [arguments]`
 The custom_db command partitions sequence . The available optional commands are:
    * --path &nbsp;&nbsp;&nbsp;&nbsp; specify the location of directory to be built by database command
    * --customdb &nbsp;&nbsp;&nbsp;&nbsp; list of sources to create fm-indices [default "genbank"]
@@ -68,7 +70,7 @@ The custom_db command partitions sequence . The available optional commands are:
    * --partitions &nbsp;&nbsp;&nbsp;&nbsp; list if TaxIDs to include minus TaxIDs to exclude in a desired fm-index see below for formatting and default explanation
 
 #### Common NCBI Tax ID Partitions
-By default *customdb* will split GenBank sequence data into 12 TaxID partitions:
+By default *custom_db* will split GenBank sequence data into 12 TaxID partitions:
    * "2,2157" &nbsp;&nbsp;&nbsp;&nbsp; All Bacteria (Bacteria and Archaea)
    * "10239,12884" &nbsp;&nbsp;&nbsp;&nbsp;  All Viruses (Viruses and Viroids)
    * "28384" &nbsp;&nbsp;&nbsp;&nbsp; Other Sequences (Other and synthetic sequences)
