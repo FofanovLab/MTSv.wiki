@@ -26,5 +26,5 @@ mtsv_setup custom_db --path today --thread 4 --customdb file_list
 
 The following command would build 3 fm-indices using B. cereus, B. anthracis and a combination of them. Using the complete genome assemblies with 2 cores. No .txt extension for `--customdb files`
 ```
-mtsv_setup custom_db --path today --thread 2 --partition 1396 1392 1396,1392 --customdb files                   
+mtsv_setup custom_db --path today --thread 2 --partition 1396 1392 1396,1392 --customdb file_list                   
 ```
