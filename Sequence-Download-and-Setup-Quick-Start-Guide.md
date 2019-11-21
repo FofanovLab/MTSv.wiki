@@ -67,8 +67,8 @@ The custom_db command partitions sequence . The available optional commands are:
    * --thread &nbsp;&nbsp;&nbsp;&nbsp; Specify available cores
    * --partitions &nbsp;&nbsp;&nbsp;&nbsp; list if TaxIDs to include minus TaxIDs to exclude in a desired fm-index see below for formatting and default explanation
 
-### Partitions
-By default this module will split genbank sequence data into 12 TaxID partitions.
+#### Common NCBI Tax ID Partitions
+By default *customdb* will split GenBank sequence data into 12 TaxID partitions:
    * "2,2157" &nbsp;&nbsp;&nbsp;&nbsp; All Bacteria (Bacteria and Archaea)
    * "10239,12884" &nbsp;&nbsp;&nbsp;&nbsp;  All Viruses (Viruses and Viroids)
    * "28384" &nbsp;&nbsp;&nbsp;&nbsp; Other Sequences (Other and synthetic sequences)
