@@ -1,12 +1,11 @@
 # Custom Partitioning of Selected Databases
-### Step 1:
+### Step 1a and 1b:
 Download database (GenBank, RefSeq Chromosome):
 ```
  mtsv_setup database --path today --thread 8 --download_only --includedb chromosome "Complete Genome" genbank
 ```
 
-The following command would build a FASTA datastore using the only RefSeq sequence with the assembly level of "Complete 
-Genome" download in the previous command using 4 cores.
+The following command would build a FASTA datastore using the only RefSeq sequence data with the assembly level of "Complete Genome" downloaded in the previous command using 4 cores.
 ```
  mtsv_setup database --path today --thread 4 --build_only --includedb Chromosome genbank
 ```
@@ -22,8 +21,4 @@ complete genome assemblies with 2 cores
 ```
 mtsv_setup custom_db --path today --thread 2 --partition 1396 1392 1396,1392 --customdb Chromosome
 ```
-Alternatively, the following command would build one fm-index using B. cereus and B. anthracis with a custom database
-built from a file list of flat files.
-```
-mtsv_setup custom_db --path today --thread 2 --partition 1396,1392 --customdb chromosome
-```
+
