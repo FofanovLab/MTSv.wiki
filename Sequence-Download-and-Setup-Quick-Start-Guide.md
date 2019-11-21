@@ -43,7 +43,10 @@ assemblies from GenBank/RefSeq given the assembly_level of Complete Genome. The 
 and Contig may also be specified. The files needed to build the NCBI Taxonomy are also downloaded.
 
 # Commands
-## database `mtsv_setup database [arguments]` 
+## database 
+
+To use this command:
+`mtsv_setup database [arguments]` 
 
 The database command performs the download and building of a FASTA datastore. The available optional commands are:
    * --path &nbsp;&nbsp;&nbsp;&nbsp; specify the location of directory to be built [default: Creates a folder of current date in working directory]
@@ -58,7 +61,11 @@ The database command performs the download and building of a FASTA datastore. Th
 
 #### See Examples 1, 2, and 4 above.
 
-## custom_db `mtsv_setup custom_db [arguments]` 
+## custom_db 
+
+To use this command:
+`mtsv_setup custom_db [arguments]` 
+
 The custom_db command partitions sequence . The available optional commands are:
    * --path &nbsp;&nbsp;&nbsp;&nbsp; specify the location of directory to be built by database command
    * --customdb &nbsp;&nbsp;&nbsp;&nbsp; list of sources to create fm-indices [default "genbank"]
