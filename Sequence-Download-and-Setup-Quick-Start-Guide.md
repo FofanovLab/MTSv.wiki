@@ -23,11 +23,11 @@ mtsv_setup oneclick
 MTSv makes use of NCBI GenBank and RefSeQ FASTA format sequences for it's alignment-based classification algorithm. 
 This portion of the pipeline is split into two modules database and custom_db .The first module, database, automates the 
 download, decompression and parsing of GenBank flat files from NCBIs FTP website. The second module, custom_db, 
-partitions sequence data based on the NCBI Taxonomy and split into a set of files that an FM-index can be built from.
+partitions sequence data based on the NCBI Taxonomy and split them into a set of files that an FM-index can be built from.
  
 The downloading step of the process can be circumvented if the user wants to create a database of self downloaded 
 flat files, this requires the user to create a file list of GenBank flat files (can be unzipped) and acquire a mirror of the NCBI Taxonomy
-from the FTP site.
+from the FTP site. Please see the use case examples for details.
 
 1. database 
    * download NCBI GenBank FlatFiles (GenBank, RefSeq)
@@ -39,8 +39,8 @@ from the FTP site.
 * Oneclick performs the above steps with default settings. User definable options explained below.
 
 The default files downloaded are the latest [GenBank Release](https://www.ncbi.nlm.nih.gov/genbank/release/) and genome 
-assemblies from GenBank/RefSeq given the assembly_level of Complete Genome, Chromosome and Scaffold. Future development 
-will allow for selective download of these databases. The files needed to build the NCBI Taxonomy are also downloaded.
+assemblies from GenBank/RefSeq given the assembly_level of Complete Genome. The assembly level of Chromosome, Scaffold, 
+and Contig may also be specified. The files needed to build the NCBI Taxonomy are also downloaded.
 
 # Commands
 ## database 

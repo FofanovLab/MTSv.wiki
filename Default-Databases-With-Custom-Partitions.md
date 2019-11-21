@@ -1,8 +1,8 @@
 # Default Databases (`oneclick`) with Custom Partitions
 ### Step 1:
-Download all default database (GenBank, RefSeQ Complete Genomes:
+Download all default database (GenBank, RefSeQ Complete Genomes):
 ```
- mtsv_setup database --path today --thread 8 --download_only --includedb "Complete Genome" genbank
+ mtsv_setup database --path today --thread 8 --download_only
 ```
 The following command would build a FASTA datastore using the Complete Genome download in the previous command using 4 cores.
 ```

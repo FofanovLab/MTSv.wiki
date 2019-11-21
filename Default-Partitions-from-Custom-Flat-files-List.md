@@ -8,7 +8,7 @@ Mirror the GenBank [Taxonomy FTP](ftp://ftp.ncbi.nlm.nih.gov/pub/taxonomy/). Onl
 
 ### Step 3:
 The following command will build a FASTA datastore from a file list of GenBank flat files. The filename of the `ff_list`
-will be used to identify the datastore and can used with `--customdb` argument in the `custom_db` command. The arguments
+will be used to identify the datastore and can used with the `--customdb` argument in the `custom_db` command. The arguments
 `--build_only`, `--path`, `--taxonomy_path`, and `--ff_list` are required to create the database from a file list. 
 
 ```

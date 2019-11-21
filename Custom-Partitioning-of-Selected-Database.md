@@ -1,11 +1,12 @@
-# Custom Partitioning of of Selected Databases
+# Custom Partitioning of Selected Databases
 ### Step 1:
-Download database (GenBank, RefSeq Chromosome:
+Download database (GenBank, RefSeq Chromosome):
 ```
  mtsv_setup database --path today --thread 8 --download_only --includedb chromosome "Complete Genome" genbank
 ```
 
-The following command would build a FASTA datastore using the Complete Genome download in the previous command using 4 cores.
+The following command would build a FASTA datastore using the only RefSeq sequence with the assembly level of "Complete 
+Genome" download in the previous command using 4 cores.
 ```
  mtsv_setup database --path today --thread 4 --build_only --includedb Chromosome genbank
 ```
@@ -16,7 +17,7 @@ and exclude. For example, a Partition of Bacilli(91061) without B. anthracis(139
 with the string "91061-1396,1392". The "-" denotes the difference set operation and can be left out if no exclusion is
 desired.
 
-The following command would build 3 fm-indices using B. cereus, B. anthracis and a combination of them. Using the
+The following command would build 3 sets of fm-indices using B. cereus, B. anthracis and a combination of them. Using the
 complete genome assemblies with 2 cores
 ```
 mtsv_setup custom_db --path today --thread 2 --partition 1396 1392 1396,1392 --customdb Chromosome
