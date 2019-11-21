@@ -1,5 +1,5 @@
 # Custom Partitioning of Selected Databases
-### Step 1a and 1b:
+### Steps 1a and 1b:
 Download database (GenBank, RefSeq Chromosome):
 ```
  mtsv_setup database --path today --thread 8 --download_only --includedb chromosome "Complete Genome" genbank
