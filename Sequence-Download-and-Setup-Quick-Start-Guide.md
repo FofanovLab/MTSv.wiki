@@ -43,6 +43,10 @@ assemblies from GenBank/RefSeq given the assembly_level of Complete Genome. The 
 and Contig may also be specified. The files needed to build the NCBI Taxonomy are also downloaded.
 
 # Commands
+General use of setup commands:
+
+`mtsv_setup [command] [arguments]`
+
 ## database 
 
 To use this command:
