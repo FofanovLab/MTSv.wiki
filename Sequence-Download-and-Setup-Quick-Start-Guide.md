@@ -14,8 +14,8 @@ mtsv_setup oneclick
 ```
 
 # Use Cases Examples
-1. [Custom partitioning of selected database](Custom-Partitioning-of-Selected-Database)
-2. [Default databases with custom partitions](Default-Databases-with-Custom-Partitions)
+1. [Default databases with custom partitions](Default-Databases-with-Custom-Partitions)
+2. [Custom partitioning of selected database](Custom-Partitioning-of-Selected-Database)
 3. [Transferring to air gapped systems](Transferring-to-Air-Gapped-Systems)
 4. [Default Partitions from Custom Flat files List](Default-Partitions-from-Custom-Flat-files-List)
 5. [Miscellaneous Examples](#examples)
