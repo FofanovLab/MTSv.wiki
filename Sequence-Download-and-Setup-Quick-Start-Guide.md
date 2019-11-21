@@ -84,5 +84,7 @@ By default *customdb* will split GenBank sequence data into 12 TaxID partitions:
 
 The formatting convention used can be thought of as a list of set operations between comma separated TaxIDs to include and exclude. For example, a Partition of Bacilli(91061) without B. anthracis(1392) or B. cereus(1396) could be specified with the string "91061-1396,1392". The "-" denotes the difference set operation and can be left out if no exclusion is desired.
 
+For more Tax IDs, visit the [NCBI Taxonomy Browser](https://www.ncbi.nlm.nih.gov/Taxonomy/TaxIdentifier/tax_identifier.cgi).
+
 #### See Examples 1, 2, and 4 above.
 ```
