@@ -1,5 +1,5 @@
 # Default Databases (`oneclick`) with Custom Partitions
-### Step 1:
+### Steps 1a and 1b:
 Download all default database (GenBank, RefSeQ Complete Genomes):
 ```
  mtsv_setup database --path today --thread 8 --download_only
@@ -19,7 +19,4 @@ The following command would build 3 fm-indices using B. cereus, B. anthracis and
 ```
 mtsv_setup custom_db --path today --thread 2 --partition 1396 1392 1396,1392 --customdb "Complete Genome"
 ```
-Alternatively, the following command would build one fm-index using B. cereus and B. anthracis with a custom database built from a file list of flat files.
-    ```
-mtsv_setup custom_db --path today --thread 2 --partition 1396,1392 --customdb "Complete Genome"
-```
+
