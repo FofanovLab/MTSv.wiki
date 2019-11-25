@@ -1,4 +1,5 @@
 # Default Databases (`oneclick`) with Custom Partitions
+<TODO: Provide an example of why the user would want to do this and what the expected output would look like>
 ### Steps 1a and 1b:
 Download all default database (GenBank, RefSeq Complete Genomes):
 ```
