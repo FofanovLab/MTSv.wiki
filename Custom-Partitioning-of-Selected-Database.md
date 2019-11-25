@@ -1,4 +1,8 @@
 # Custom Partitioning of Selected Databases
+<TODO: Needs an explanation of what this gets you or why you would want to do this>  
+<TODO: The values provided for --includedb in step 1 are confusing, can you explain better what each value is doing? does it matter that Chromosome is capitalized in one and not the other? I get that "Complete Genome" needs quotes because it is two words but it looks weird on the command line, can we fix this?>  
+<TODO: What is the expected output from running this? Explain what the directory tree should look like for a custom partition and which files they need to provide to use it in main pipeline.>  
+
 ### Steps 1a and 1b:
 Download database (GenBank, RefSeq Chromosome):
 ```
