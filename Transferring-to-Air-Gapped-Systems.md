@@ -1,5 +1,7 @@
 # Transferring to Air Gapped Systems
-## Download and then process on closed system
+<TODO: Need explanation of why this may be necessary>  
+In situations where the download step and the processing steps cannot run on the same machine (e.g. air gapped systems, no internet access), these steps can be run separately on different machines. The files should be downloaded on the machine with internet access then transferred to the closed system. The paths stored in the config file must be updated before proceeding to the build step.
+
 ### Step 1:
 Download default databases
 ```
