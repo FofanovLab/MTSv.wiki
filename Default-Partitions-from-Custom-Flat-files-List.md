@@ -1,5 +1,6 @@
 # Default Partitions from a Custom list of flat files
-If you prefer to use existing local Genbank flatfiles instead of downloading new files you can provide a file list to the database command.
+If you prefer to use existing local Genbank flatfiles instead of downloading new files you can provide a file list to 
+the database command.
 ### Step 1:
 Acquire a set of Genbank Flatfiles to be processed. 
 

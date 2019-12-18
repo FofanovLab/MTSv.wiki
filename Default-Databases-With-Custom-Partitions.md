@@ -1,6 +1,10 @@
 # Default Databases (`oneclick`) with Custom Partitions
+In a situation where only "complete genome" bacteria needs to be to be considered in the analysis. The follow steps may 
+be followed to yield an FM-index of those sequences.
+<!---
 <TODO: Provide an example of why the user would want to do this and what the expected output would look like>
-### Steps 1a and 1b:
+-->
+### Steps 1a (only if not previously built) and 1b:
 Download all default database (GenBank, RefSeq Complete Genomes):
 ```
  mtsv_setup database --path today --thread 8 --download_only
@@ -16,8 +20,8 @@ and exclude. For example, a partition of Bacilli (91061) without *B. anthracis* 
 with the string "91061-1396,1392". The "-" denotes the difference set operation and can be left out if no exclusion is
 desired.
 
-The following command would build 3 FM-indices using *B. cereus*, *B. anthracis* and a combination of them. Using the complete genome assemblies with 2 cores.
+The following command would build 1 FM-indices of bacteria Using the complete genome assemblies with 2 cores.
 ```
-mtsv_setup custom_db --path today --thread 2 --partition 1396 1392 1396,1392 --customdb "Complete Genome"
+mtsv_setup custom_db --path today --thread 2 --partition 2 --customdb "Complete Genome"
 ```
 
