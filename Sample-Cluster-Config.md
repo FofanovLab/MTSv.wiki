@@ -3,6 +3,52 @@
 Generate by running: `mtsv cluster-init`
 
 ```
+__default__:
+  cpus: '{threads}'
+  mem: 5000
+  log: 'logs/cluster_{log}'
+  jobname: '{rule}'
+  time: "30:00"
+
+fastp:
+  jobname: "fastp"
+
+readprep:
+  jobname: "readprep"
+
+binning:
+  jobname: "binning"
+  mem: 30000
+  time: "2:00:00"
+
+collapse:
+  jobname: "collapse"
+
+summary:
+  jobname: "summary"
+  time: "1:00:00"
+  mem: 8000
+
+filter_candidate_taxa:
+  jobname: "filter_candidate_taxa"
+
+get_candidates_not_in_database:
+  jobname: "get_candidates_not_in_database"
+
+random_kmers:
+  jobname: "random_kmers"
+
+analyze_binning:
+  jobname: "analyze_binning"
+  mem: 30000
+  time: "1:00:00"
+
+analyze_collapse:
+  jobname: "analyze_collapse"
+
+update_datastore:
+  jobname: "update_datastore"
+
 analysis:
   jobname: "analysis"
 
