@@ -1,332 +1,666 @@
 # Overview
-The main MTSv pipeline is run with the `mtsv` command. Which provides a list of subcommands.
+The main MTSv pipeline is run with the `mtsv` command. Which provides a list of the subcommands.
 ```
 $ mtsv
-usage: mtsv [-h] COMMAND ...
+Usage: mtsv [OPTIONS] COMMAND [ARGS]...
 
-Metagenomic analysis pipeline
+Options:
+  --version  Show the version and exit.
+  --help     Show this message and exit.
 
-optional arguments:
-  -h, --help  show this help message and exit
-
-commands:
-  COMMAND     Pipeline Commands
-    init      initializes a directory with a pre-filled parameters file
-    analyze   Run statisical analysis
-    binning   Metagenomics binning
-    readprep  Read fragment deduplication (FASTQ -> FASTA), quality control
-              comming soon.
-    summary   Find signature hits and summarize findings
-    extract   Get query sequences associated with a given taxid
-    pipeline  Run complete pipeline from readprep to summary
+Commands:
+  init               Initialize new config file with default parameters.
+  cluster-init       Initialize new cluster config file.
+  pipeline           Run MTSv pipeline from readprep to analyze.
+  readprep           QC reads, generate and deduplicate query kmers.
+  binning            Alignment-based metagenomic binning.
+  summary            Summarize taxa hits.
+  analyze            Perform statistical analysis on candidate taxa.
+  report             Generate report.
+  extract            Extract queries that hit a given taxid.
+  extract-unaligned  Extract queries that did not align to any taxa.
+  wgfast             SNP typing for strain-level resolution.
+  concoct            Alignment-free binning of unaligned queries.
+  datastore          Manage datastore of expected value calculations.
 ```
-Most of the commands in the pipeline will run a snakemake file and therefore accept most snakemake commands (except for `--config` or `-c` and `--configfile`) in addition to the commands listed. See our [Snakemake Tips](https://github.com/FofanovLab/MTSv/wiki/Snakemake-Tips) or the [Snakemake Documentation](https://snakemake.readthedocs.io/en/stable/executable.html) for more details.
-
 ## Pipeline Commands
 1. [Init](#init)
+2. [Cluster-init](#cluster-init)
+5. [Pipeline](#pipeline)
 2. [Readprep](#readprep)
 3. [Binning](#binning)
 4. [Summary](#summary)
-5. [Pipeline](#pipeline)
 6. [Analyze](#analyze)
+1. [Report](#report)
 7. [Extract](#extract)
+1. [Extract-unaligned](#extract-unaligned)
+1. [WGFAST](#wgfast)
+1. [Concoct](#concoct)
+1. [Datastore](#datastore)
+
+
+The main MTSv pipeline is running a Snakemake file and most of the commands accept Snakemake options that will be passed to Snakemake. Therefore, it is very helpful to be familiar with the [Snakemake](https://snakemake.readthedocs.io/en/stable/) options and documentation. Also see our [Snakemake Tips](https://github.com/FofanovLab/MTSv/wiki/Snakemake-Tips) for additional help. 
+
 
 ## Init
-Typically, a new pipeline run should start with `mtsv init`. This command generates a new config file, pre-filled with default values and with required values indicated. A config file is not required to run the pipeline commands but it is recommended if you need to make a lot of changes to the default values. 
+Typically, a new pipeline run should start with `mtsv init`. This command generates a new config file, pre-filled with default values. **A config file is required to run most of the other commands.**
 ```
 $ mtsv init --help
-usage: mtsv init [-h] [-c CONFIG] [-wd WORKING_DIR]
+Usage: mtsv init [OPTIONS] DB_PATH
 
-optional arguments:
-  -h, --help            show this help message and exit
-  -c CONFIG, --config CONFIG
-                        Specify path to write config file, not required if
-                        using default config (Default: ./mtsv.cfg)
-  -wd WORKING_DIR, --working_dir WORKING_DIR
-                        Specify working directory to place output. (default:
-                        ./)
+  Initialize new config file with default parameters. Requires path to
+  sequence database config file.
+
+Options:
+  -c, --configfile FILENAME  Specify path to write config file.  [default:
+                             mtsv.cfg]
+  --help                     Show this message and exit.
 ```
+
+To run the main pipeline you should have already completed the [database download and setup](https://github.com/FofanovLab/MTSv/wiki/Sequence-Download-and-Setup-Quick-Start-Guide). In the download and setup directory, a database config file was generated in the `artifacts` subdirectory. The `init` command requires you to pass the path to the database config file (`DB_PATH`) that is located in the `artifacts` directory (e.g. `/path/to/database/artifacts/genbank.json`) so that it can pre-fill this value in the config.
+
+By default the config will be written in the current working directory as `mtsv.cfg` but a different location can be provided using the `--configfile` option. 
+
+See [sample config](https://github.com/FofanovLab/MTSv/wiki/Sample-Config).
+
+## Cluster Init
+Cluster init is only required if you want to run the pipeline using Snakemake's cluster mode. This is recommended if you want to add the jobs to a scheduler on a cluster.
+```
+$ mtsv cluster-init --help
+Usage: mtsv cluster-init [OPTIONS]
+
+  Initialize new cluster config file. Sections for each rule are provided
+  with defaults but values should be modified depending on the size of the
+  dataset.
+
+Options:
+  -c, --configfile FILENAME  Specify path to write cluster config file.
+                             [default: cluster.cfg]
+  --help                     Show this message and exit.
+```
+
+Cluster init creates a yaml config file (default: `cluster.cfg`) with sections for each of the pipeline rules. In this file, resources can be defined for each rule, otherwise the values under `__default__` will be used.
+
+By default, the config will be written in the current working directory as `cluster.cfg` but a different location can be provided using the `--configfile` option.
+
+```
+$ head cluster.cfg
+
+  __default__:
+    cpus: '{threads}'
+    mem: 5000
+    log: 'logs/cluster_{log}'
+    jobname: '{rule}'
+    time: "30:00"
+
+  fastp:
+    jobname: "fastp"
+
+  readprep:
+    jobname: "readprep"
+
+```
+The values in curly braces `{}` are pulled from the rules in the Snakefile. So by default,
+the maximum number of threads defined for each rule will be the number of cpus requested.
+
+See sample [cluster config](https://github.com/FofanovLab/MTSv/wiki/Sample-Cluster-Config) for complete file.
+
+
+To run the pipeline in cluster mode (SLURM Example):
+```
+$ mtsv pipeline --cluster-config cluster.cfg --cluster "sbatch --mem {cluster.mem} --output {cluster.log} --job-name {cluster.jobname} --time {cluster.time} --cpus-per-task {cluster.cpus}"
+```
+The VALUES in `{cluster.VALUES}` are pulled from the cluster config for each rule, using the default value if it is not provided for the rule.
+
+See [Snakemake's Cluster Configuration Guide](https://snakemake.readthedocs.io/en/stable/snakefiles/configuration.html#cluster-configuration) for more information.
+
+
+## Pipeline
+The pipeline command runs the complete pipeline from the Readprep module to the Analyze module (see below for module details). 
+Running any of the main pipeline modules on their own (e.g. `readprep`, `binning`, `summary`, or `analyze`) will simply stop the pipeline at that step (by passing `--until MODULE` to Snakemake).
+
+```
+$ mtsv pipeline --help
+Usage: mtsv pipeline [OPTIONS] [SNAKEMAKE_ARGS]...
+
+  Run MTSv pipeline from readprep to analyze.
+
+  Additional Snakemake parameters should be passed at the command line.
+
+  Runs:
+
+  'snakemake --snakefile SNAKEPATH --configfile CONFIGFILE'
+
+Options:
+  -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --help                     Show this message and exit.
+```
+
+**NOTE:** Like most of the main module commands, the pipeline command requires a config file.
+Any changes to the config file will force any previously completed steps to be
+rerun if they are affected by the parameter changes. This is because MTSv adds
+the targets produced by running Snakemake's `--list-params-changes` to each run.
+This is important because the analysis step must simulate data using the same
+parameters as the binning step and, if these parameters are changed without 
+rerunning the binning, the analysis would be incorrect. 
 
 ## Readprep
-New read datasets should first be passed to `mtsv readprep`. This step generates query sequences that are all the same length from the reads. Readprep also combines queries from multiple FASTQ files into a single FASTA formatted file of deduplicated query sequences (Read quality control is coming soon, but for now, ensure that the reads have been run through any necessary quality control steps before submitting to `mtsv readprep`). 
+The Readprep module performs quality control on reads using
+[fastp](https://github.com/OpenGene/fastp). After QC, it generates equal-sized, non-overlapping kmer queries from the reads.
+These queries are deduplicated (while maintaining a record of the number of copies) to reduce the number of redundant alignments.
+The final queries are written to a fasta file `queries/{sample}.fasta`.
+
+### Usage
 ```
 $ mtsv readprep --help
-usage: mtsv readprep [-h] --fastq FASTQ [FASTQ ...] [--fasta FASTA]
-                     [--trim_mode {lcd,segment}] [--kmer KMER]
-                     [-wd WORKING_DIR] [-c CONFIG] [-lf LOG_FILE] [-t THREADS]
+Usage: mtsv readprep [OPTIONS] [SNAKEMAKE_ARGS]...
 
-Additional Snakemake commands may also be provided
+  QC reads, generate and deduplicate query kmers.
 
-optional arguments:
-  -h, --help            show this help message and exit
-  --fastq FASTQ [FASTQ ...]
-                        Path(s) to FASTQ files to deduplicate, absolute path
-                        or relative to working dir. [REQUIRED]
-  --fasta FASTA         Path to FASTA query file produced by readprep.
-                        (default: ./QueryFastas/queries.fasta)
-  --trim_mode {lcd,segment}
-                        --lcd takes first N bases of each read, where N =
-                        shortest read length in FASTQ --segment takes
-                        subsequent N length sequences of each read (set N with
-                        --kmer) Choices are ['lcd', 'segment'] (default:
-                        segment)
-  --kmer KMER           Set size of each read segment for segment trim mode.
-                        (default: 50)
-  -wd WORKING_DIR, --working_dir WORKING_DIR
-                        Specify working directory to place output. (default:
-                        ./)
-  -c CONFIG, --config CONFIG
-                        Specify path to config file path, relative to working
-                        directory, not required if using default config.
-  -lf LOG_FILE, --log_file LOG_FILE
-                        Set log file path, absolute or relative to working
-                        dir. (default: ./Logs/mtsv_{COMMAND}_{TIMESTAMP}.log)
-  -t THREADS, --threads THREADS
-                        Number of worker threads to spawn. (default: 4)
+  Additional Snakemake parameters should be passed at the command line.
+
+  Runs:
+
+  'snakemake --snakefile SNAKEPATH --configfile CONFIGFILE --until readprep'
+
+Options:
+  -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --help                     Show this message and exit.
+
 ```
-The paths to the FASTQ files are required and can contain wildcards at the command line and in the config file. The output FASTA file will be placed, by default, into `QueryFasta/queries.fasta` in the provided working directory. There are currently 2 different trim modes: (1) `--lcd` which takes the first N bases of each read where N is determined by the smallest read in all of the read sets provided and (2) `--segment` which chops each read into as many `--kmer` sized segments as are available given the read's length. The output will contain query reads with headers in the format `R_COUNT1_COUNT2_COUNT3`, where each count corresponds to the number of times that query read was found in each FASTQ file, in the order they were passed as arguments.
+
+### Parameters
+-----------
+- `fastp_params`: Additional parameters to be passed to fastp. `[default: ""]`
+
+Default parameters are used but these are modified by passing
+parameters as a string. Run `fastp --help` for options (avoid changing input/output and
+ thread parameters as these are handled in the snakemake rule.)
+ To bypass QC filtering, use
+ `--disable_adapter_trimming --disable_trim_poly_g
+ --disable_quality_filtering --disable_length_filtering`.
+
+----------------
+
+- `kmer_size`: Defines the size of the kmers for the queries. `[default: 50]`
+
+-----------
+
+- `fastq_pattern`: The fastq files for processing are found by matching this value. `[default: reads/{sample}_R{pair}_001.fastq]`
+
+The fastq files for processing are found by matching the
+the `fastq_pattern` provided in the config file (in Snakemake wildcard
+format). The default is `reads/{sample}_R{pair}_001.fastq` and this should work for illumina formatted file names.
+The `{sample}` keyword is **REQUIRED** and will be used to name the samples and all output files. The `{pair}` keyword can be used to combine
+paired end reads, they will be concatenated after QC and analyzed together. Other keywords and regex can be added
+to make sample names more specific.
+See [Snakemake documentation](https://snakemake.readthedocs.io/en/stable/snakefiles/rules.html#wildcards)
+for wildcard constraints.
+
+
+#### Examples of Patterns
+
+For file `myreads/HUMAN-Blank_S3_R1_001.fq` the pattern `myreads/HUMAN-{sample}_R{pair}.fq` will
+name this sample `Blank_S3`. If an R2 file with the
+same pattern exists in the same directory, they will be combined
+into the same sample.
+
+The pattern `myreads/{sample}.fq` will name this sample
+`HUMAN-Blank_S3_R1_001` and any R2 file in the same directory will
+be run separately as sample `HUMAN-Blank_S3_R2_001`.
+
+#### Advanced Regex Example
+For files `myreads/HUMAN-Blank-xx-xx-xxx-xxxx-xxx-xx_S1_R1_001.fastq` and
+`myreads/HUMAN-Sample1-xx-xx-xxx-xxxx-xxx-xx_S2_R1_001.fastq`, where the
+`x`'s represent values that are unique to each sample and you do not
+want them included in the sample name, you can use regex and/or a
+throwaway keyword.
+The pattern
+`myreads/{sample,\w+-\w+}-{remove}_R{pair}_001.fastq` would work
+for this example, resulting in sample names `HUMAN-Blank` and
+`HUMAN-Sample1`.
+The throwaway keyword, `{remove}`, is ignored and not included in the sample
+name. The regex following the comma in the `{sample}` wildcard helps
+constrain the name used for sample.
+
+----------
+
+### Output
+The QC'ed reads will be written to `qc_reads/{sample}_qc.fastq` and the fastp report will be written to `qc_reads/{sample}_qc.html`.
+
+The query fastas will be written to `queries/{sample}.fasta`. These contain the query sequences with headers in the format `>R1_10` where `R1` is a unique identifier for the query and `10` is the number of times the query sequence appeared in the reads. 
+
 
 ## Binning
-Running the `mtsv binning` command will start the binning process on each fm-index file (created in [Sequence Download and Setup](https://github.com/FofanovLab/MTSv/wiki/Sequence-Download-and-Setup-Quick-Start-Guide) ) and will identify all of the taxa (within the index) that are associated with each query sequence. The binning data from each index will then be combined into a single file (`/Binning/merged.clp` by default). 
+The binning module aligns the queries to each of the MG-index files in the sequence database created in [Sequence Download and Setup](https://github.com/FofanovLab/MTSv/wiki/Sequence-Download-and-Setup-Quick-Start-Guide). The binner uses a seed-and-expand alignment approach similar to Bowtie2 but with optimizations for metagenomic binning. Many sequence aligners like Bowtie2 were designed to find all high-quality alignments within a reference sequence but this can be slow when using a large sequence database as the reference. For metagenomic binning, it is enough to know that there is at least one alignment to a given taxid, without knowing where the alignment occurs or how many alignments there are. Therefore, the MTSv MG-index organizes FM-indices by taxid and the binning algorithm stops searching for alignments within the FM-index as soon as one sufficient alignment (one that passes the threshold for number of mismatches) is found for the taxid. This significantly speeds up the alignment-based binning.
+
+### Usage
 ```
 $ mtsv binning --help
-usage: mtsv binning [-h] [--binning_mode {fast,efficient,sensitive}]
-                    [--fasta FASTA] [--database_config DATABASE_CONFIG]
-                    [--binning_outpath BINNING_OUTPATH]
-                    [--merge_file MERGE_FILE] [--edits EDITS]
-                    [--seed_size SEED_SIZE] [--min_seeds MIN_SEEDS]
-                    [--seed_gap SEED_GAP] [-wd WORKING_DIR] [-c CONFIG]
-                    [-lf LOG_FILE] [-t THREADS]
+Usage: mtsv binning [OPTIONS] [SNAKEMAKE_ARGS]...
 
-Additional Snakemake commands may also be provided
+  Alignment-based metagenomic binning.
 
-optional arguments:
-  -h, --help            show this help message and exit
-  --binning_mode {fast,efficient,sensitive}
-                        Set recommended parameters for SEED_SIZE, MIN_SEEDS,
-                        SEED_GAP for fast (more misses, fast runtime),
-                        efficient (med misses, med runtime) or sensitive (few
-                        misses, slow) runs. fast=17,5,2, efficient=14,4,2,
-                        sensitive=11,3,1. Passing values for the SEED_SIZE,
-                        MIN_SEEDS or SEED_GAP parameters will override these
-                        settings. Choices are ['fast', 'efficient',
-                        'sensitive'] (default: efficient)
-  --fasta FASTA         Path to FASTA query file produced by readprep.
-                        (default: ./QueryFastas/queries.fasta)
-  --database_config DATABASE_CONFIG
-                        Path to sequence database configuration json. [REQUIRED]
-  --binning_outpath BINNING_OUTPATH
-                        Path to write binning files to. (default: ./Binning/)
-  --merge_file MERGE_FILE
-                        Merged binning output file. (WARNING avoid moving
-                        output files from their original directory, downstream
-                        processes rely on meta data (.params file) in
-                        directory) (default: ./Binning/merged.clp)
-  --edits EDITS         Edit distance to tolerate in matched reference sites
-                        (default: 3)
-  --seed_size SEED_SIZE
-                        Exact match query size. Overrides binning mode
-                        setting.
-  --min_seeds MIN_SEEDS
-                        Minimum number of seeds to perform alignment of a
-                        candidate site. Overrides binning mode setting.
-  --seed_gap SEED_GAP   Gap between seeds used for initial exact match.
-                        Overrides binning mode setting.
-  -wd WORKING_DIR, --working_dir WORKING_DIR
-                        Specify working directory to place output. (default:
-                        /home/tf362/MTSv)
-  -c CONFIG, --config CONFIG
-                        Specify path to config file path, relative to working
-                        directory, not required if using default config.
-  -lf LOG_FILE, --log_file LOG_FILE
-                        Set log file path, absolute or relative to working
-                        dir. (default: ./Logs/mtsv_{COMMAND}_{TIMESTAMP}.log)
-  -t THREADS, --threads THREADS
-                        Number of worker threads to spawn. (default: 4)
+  Additional Snakemake parameters should be passed at the command line.
 
+  Runs:
+
+  'snakemake --snakefile SNAKEPATH --configfile CONFIGFILE --until collapse'
+
+Options:
+  -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --help                     Show this message and exit.
 ```
-To run `mtsv binning` you must provide the query sequence FASTA (which by default looks for `./QueryFastas/queries.fasta` and raises an exception if the file is not present) and the paths to the fm-indexes which can be found in the database_config. When a new sequence database is build, the database configuration file will be updated so that the default points to the most recent `database_config` json file. However, if you are using previously built sequence databases you must provide the path to the configuration json file. The output will be a number of .bn files and a merged.clp file with all of the .bn files combined. **NOTE: Avoid moving or renaming any output files.** A `.params` metadata file is included in the directory and is used in downstream processing to provide required metadata.
 
-**From running simulations with 50bp query reads, we established 3 different parameter preset configurations for running in fast, efficient/moderate, and sensitive modes.**
 
-| Mode      | `--seed_size` | `--min_seeds` | `--seed_gap` |
+### Parameters
+----------
+- `database_config`: The binning module runs the queries agains each of the MG-index files indicated in the database config file (e.g. `artifacts/genbank.json`).
+
+This value is added to the config file when running `mtsv init`.
+
+-----------
+- `edits`: Edit distance to tolerate in matched reference sites. `[Default: 3]`
+
+Only full alignments with `edits` or fewer mismatches will be considered a valid alignment.
+
+----------
+- `binning_mode`: Sets seed-based alignment parameters to a recommended preset mode `[Default: efficient]`
+
+For `fast` (more misses, fast runtime), `efficient` (med misses, med runtime),
+or `sensitive` (few misses, slow) runs, these modes set values for `seed_size`, `min_seeds`, and `seed_gap` to the following values:
+
+| Mode      | `seed_size` | `min_seeds` | `seed_gap` |
 |-----------|-----------|----------|----------|
 | Fast      | 17        | 5        | 2        |
 | Efficient | 14        | 4        | 2        |
 | Sensitive | 11        | 3        | 1        |
 
-The values for any of the preset modes can be overridden by the optional parameters: `--seed_size`, `--min_seeds`, or `--seed_gap`. 
-The `merged.clp` output contains results for a single query per line. For example, if a query with the header `R1_0_1` maps to taxon IDs `562`, `9062`, and `100`:
+*These values were established from running simulations with 50bp queries.*
 
-~~~
-R1_0_1:562,9062,100
-~~~
-In the same output file that is specified for the binning output, `mtsv binning` will also output an `unaligned_queries.fasta` file that contains all query sequences that did not align to any taxa in the database. 
+Adding values for `seed_size`, `min_seeds`, or `seed_gap` in the
+config file will override these settings.
+
+--------
+- `seed_size`: Inital exact match query size. `[Default: 14]`
+
+--------
+- `min_seeds`: Minimum number of seeds to perform alignment of a candidate site. `[Default: 4]`
+
+---------
+- `seed_gap`: Gap between seeds used for initial exact match. `[Default: 2]`
+
+----------------
+
+### Output
+A temporary binning file is produce for each sample and for each MG-Index in `binning/sample_{sample}_index_{index}.bn`. Once all of the binning is complete, the files are merged together into a single file for each sample: `binning/{sample}_merged.clp`.
+In these files, each line is formatted as `R1_1:562,9062,100`, where `R1_1` is the unique query id and count and the values after the colon are the species-level taxids where this query aligned. 
+
 
 ## Summary
-`mtsv summary` identifies signature hits that only align to a single taxid. It then produces a taxa-centric summary file that provides the number of hits for each taxid for each of the original read sets. 
+The Summary module provides a table of total hits for each taxid within a sample.
+
+### Usage
+
 ```
 $ mtsv summary --help
-usage: mtsv summary [-h] [--merge_file MERGE_FILE]
-                    [--signature_file SIGNATURE_FILE]
-                    [--summary_file SUMMARY_FILE]
-                    [--tax_level {family,genus,species}] [-wd WORKING_DIR]
-                    [-c CONFIG] [-lf LOG_FILE] [-t THREADS]
+Usage: mtsv summary [OPTIONS] [SNAKEMAKE_ARGS]...
 
-Additional Snakemake commands may also be provided
+  Summarize taxa hits.
 
-optional arguments:
-  -h, --help            show this help message and exit
-  --merge_file MERGE_FILE
-                        Merged binning output file. (default:
-                        ./Binning/merged.clp)
-  --signature_file SIGNATURE_FILE
-                        File to place signature hits output. (default:
-                        ./Summary/signature.txt)
-  --summary_file SUMMARY_FILE
-                        File to place summary table. WARNING avoid moving
-                        output files from original directory, downstream
-                        processes rely on metadata (.params file) stored in
-                        directory. (default: ./Summary/summary.csv)
-  --tax_level {family,genus,species}
-                        Roll up read hits to a common genus or family level
-                        when searching for signature hits. (Takes priority
-                        over LCA search when family or genus exist for a
-                        taxonomic ID.) More roll up options comming soon.
-                        Choices are ['family', 'genus', 'species'] (default:
-                        species)
-  -wd WORKING_DIR, --working_dir WORKING_DIR
-                        Specify working directory to place output. (default:
-                        /home/tf362/MTSv)
-  -c CONFIG, --config CONFIG
-                        Specify path to config file path, relative to working
-                        directory, not required if using default config.
-  -lf LOG_FILE, --log_file LOG_FILE
-                        Set log file path, absolute or relative to working
-                        dir. (default: ./Logs/mtsv_{COMMAND}_{TIMESTAMP}.log)
-  -t THREADS, --threads THREADS
-                        Number of worker threads to spawn. (default: 4)
-```
-Provided the `merged.clp` from binning, `mtsv summary` will produce a `signature.txt` and `summary.csv` ouput. 
-The `signature.txt` file is in the same format as the `merged.clp` but it only includes queries with signature hits (meaning they aligned to only a single taxid). When `--tax_level` is higher than species, query hits that are specific to specific genus or family are also included (More roll up options are coming soon). `summary.csv` is a
- taxa-centric csv file in the following format (where S1, S2 etc represent the different original input samples or read sets):  
+  Additional Snakemake parameters should be passed at the command line.
 
+  Runs:
 
-| TaxID | Division | Sci. Name          | Total Hits (S1) | Unique Hits (S1) | Signature Hits (S1) | Unique Signature Hits (S1) | Total Hits (S2) | Unique Hits (S2) | Signature Hits (S2) | Unique Signature Hits (S2) |
-|-------|----------|--------------------|-----------------|------------------|---------------------|----------------------------|-----------------|------------------|---------------------|----------------------------|
-| 1392  | Bacteria | Bacillus anthracis | 12              | 2                | 2                   | 1                          | 13              | 1                | 0                   | 0                          |
-| 1396  | Bacteria | Bacillus cereus    | 10              | 1                | 0                   | 0                          | 13              | 1                | 0                   | 0                          |
+  'snakemake --snakefile SNAKEPATH --configfile CONFIGFILE --until summary'
 
-These results correspond to the following input files:
-
-`sample_collapse.txt`
-```
-R1_10_13:1392,1396
-R2_2_0:1392
-```
-`sample_signature.txt`
-```
-R2_2_0:1392
+Options:
+  -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --help                     Show this message and exit.
 ```
 
-## Pipeline
-Each of the previous commands (`readprep`, `binning`, `summary`) represent good checkpoints in the pipeline where the output can be fed into the next step, using different parameters, with out having to start at the beginning. Alternatively, the `mtsv pipeline` allows all three of these steps to be run with one command. 
+### Output
+The summary table for each sample is written to: `results/{sample}_raw_summary.csv`.
 
+
+The table includes raw counts for the number of query hits for taxa at taxonomic levels: species, genus, family, order, class, phylum, and superkingdom. All taxids with query hits are included in the table. Note: Some queries are filtered out if they have more than `max_taxa_per_query [Default:200]` hits. 
+
+The headers are:
+
+|taxid|scientific_name|level|total|unique|signature|unique_signature|weighted_support|unique_weighted_support|superkingdom|phylum|class|order|family|genus|species|
+------|-------|-------|-----|----|-----|-----|----|----|-----|-----|----|-----|-----|-----|-----|
+
+
+- **Total** is the total number of queries that aligned to a taxid multiplied by the number of times the query appeared in the reads.
+- **Unique** is the number of *unique* queries that aligned to a taxid.
+- **Signature** is the number of queries that aligned *only* to this taxid multiplied by the number of times the query appeared in the reads.
+- **Unique_Signature** is the number of *unique* queries that aligned *only* to this taxid.
+- **Weighted_Support** is the number of queries that aligned to a taxid, inversely weighted by the total number of taxids that the query aligned to. This is multiplied by the number of times the query appeared in the reads (∑1 ⁄ Ntaxa⋅Ncopies).
+- **Unique_Weighted_Support** is the number of *unique* queries that aligned to a taxid, inversely weighted by the total number of taxids that query aligned to (∑1 ⁄ Ntaxa).
+
+The remaining columns indicate the full lineage for the taxid. 
+
+ 
 ## Analyze
-`mtsv analyze` runs statistical analysis on the summary output. This analysis first finds the expected proportion of [unique signature hits]/[total unique hits] for each of the candidate taxa. First, candidate taxa are identified from the `summary.csv` file and include any taxa that had greater than `signature_cutoff` unique signature hits. The sequence data for each candidate taxa is pulled from the sequence database and `n_kmers` kmers are randomly drawn to represent a query set. The size of the kmer is determined by the size of the query sequences used to generate the `summary.csv` file. These queries are then passed through the pipeline again > `binning` > `summary`, using the same parameters as the original run. From the summary output, the expected ratio is calculated for each candidate taxa and compared to the ratio in the actual dataset. The difference between the expected and observed values are reported as a p-value and Cohen's h in the `analysis.csv` file.
+The Analyze module runs a statistical analysis on candidate taxa. The analysis compares the difference between expected and  
+observed values for the ratio of unique signature hits to total unique hits. The expected values are calculated by randomly sampling kmers from the sequence database for a candidate taxa. The queries are then run through the binning process (using the same parameters as the observed sample data) to calculate the ratio. *It is very important that the observed and expected values are calculated using the exact same parameters and sequence database because the number of signature hits can fluctuate a lot depending on these settings.* This is why MTSv ensures that changes to the config file will trigger a rerun of affected upstream steps.
+The statistical analysis is only performed for species and genus level.
+
+### Usage
+
 ```
 $ mtsv analyze --help
-usage: mtsv analyze [-h] [--analysis_file ANALYSIS_FILE]
-                    [--summary_file SUMMARY_FILE] [--n_kmers N_KMERS]
-                    [--signature_cutoff SIGNATURE_CUTOFF]
-                    [--can_taxa_list CAN_TAXA_LIST]
-                    [--use_database USE_DATABASE] [-wd WORKING_DIR]
-                    [-c CONFIG] [-lf LOG_FILE] [-t THREADS]
+Usage: mtsv analyze [OPTIONS] [SNAKEMAKE_ARGS]...
 
-Additional Snakemake commands may also be provided
+  Perform statistical analysis on candidate taxa.
 
-optional arguments:
-  -h, --help            show this help message and exit
-  --analysis_file ANALYSIS_FILE
-                        File to write output. (default:
-                        ./Analysis/analysis.csv)
-  --summary_file SUMMARY_FILE
-                        Path to summary output (default:
-                        ./Summary/summary.csv)
-  --n_kmers N_KMERS     Up to N_KMERS random kmers will be generated for each
-                        of the candidate taxa. These will be used to estimate
-                        expected values. (default: 100000)
-  --signature_cutoff SIGNATURE_CUTOFF
-                        Run analysis only for taxa with unique signature hits
-                        that are greater than SIGNATURE_CUTOFF. (default: 20)
-  --can_taxa_list CAN_TAXA_LIST
-                        Provide a custom list of candidate taxa instead of
-                        calculating candidates based SIGNATURE_CUTOFF of
-                        unique signature hits. Should be a file with taxids
-                        listed in a single column.
-  --use_database USE_DATABASE
-                        If (T)rue, use previously calculated expected values
-                        where available. If (F)alse, all expected values will
-                        be recalculated and used to update the database.
-                        (default: T)
-  -wd WORKING_DIR, --working_dir WORKING_DIR
-                        Specify working directory to place output. (default:
-                        ./)
-  -c CONFIG, --config CONFIG
-                        Specify path to config file path, relative to working
-                        directory, not required if using default config.
-  -lf LOG_FILE, --log_file LOG_FILE
-                        Set log file path, absolute or relative to working
-                        dir. (default: ./Logs/mtsv_{COMMAND}_{TIMESTAMP}.log)
-  -t THREADS, --threads THREADS
-                        Number of worker threads to spawn. (default: 4)
+  Additional Snakemake parameters should be passed at the command line.
+
+  Runs:
+
+  'snakemake --snakefile SNAKEPATH --configfile CONFIGFILE'
+
+Options:
+  -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --help                     Show this message and exit.
 ```
-An expected value flat database is built up from each analysis run (per user) to save previously calculated expected values so that they do not have to be calculated again. This database includes all of the parameters that were used to generate the expected value and they will only be used when the parameters match those of the current run. By default, values from this database will be inserted for candidate taxa when they are available, if you wish to avoid using these stored values or want to recalculate them, pass `--use_database F`.  
 
-Passing a file to `--can_taxa_list` allows you to customize the taxa that are used in the analysis. These taxa will be used instead of the taxa retrieved from the `summary.csv` file that meet the `--signature_cutoff`. Currently, `analyze` will only run for species level taxa. 
+### Parameters
+-----
+- `filter_rule`: A rule for filtering candidate taxa. `[Choices: top, min, quant, and in, Default: min]`
+
+Because it is not practical to run the analysis on all of the taxa with query hits in the summary table, taxa with low support are filtered out before running the analysis step. This is usually based on the number of signature hits. A taxid with a large number of signature hits (queries that align only to this taxid) is a strong indicator that it is present in the sample and should be a candidate for analysis. Candidates are selected at the species level. There are four different ways that the candidates can be selected.
+
+  - `top` returns the taxa with the `filter_value` highest values in the `filter_column` column of the summary table.
+  - `min` returns taxa that have values higher than `filter_value` in the `filter_column` column of the summary table.
+  - `quant` returns taxa in the `filter_value` quantile for values in the `filter_column` column of the summary table.
+  - `in` returns only taxa in a list of taxa provided for `filter_value` (only species-level taxids should be provided).
+
+----
+- `filter_value`: The value used to filter candidates. `[Default: 200]`
+
+For `top` this is the number of top candidates to select, for `min` this is the minimum cutoff for the `FILTER_VALUE`, for `quant` this is the quantile to select, and for `in` this should be a list of taxids to select.
+
+----
+- `filter_column`: The column of the summary table to use in the filter. `[Choices: unique_signature, signature, total,  
+unique, weighted_support, unique_weighted_support, taxid, Default: unique_signature]`
+
+-----
+- `datastore`: The path to the datastore that should be used for retrieving and storing expected values. `[Default: ~/.mtsv/expected_datastore.hdf5]`
+
+Because the whole binning process has to be run again for each candidate taxa, it can be very time consuming. Therefore, the expected value calculations are stored in an HDF5 datastore to be used in future runs (that use the same binning parameters and sequence database.) 
+The same datastore should be used for every run to avoid having to recalculate the values. The same datastore can be shared among multiple users if they have write access to the file.
+
+---
+- `sample_n_kmers`: The number of kmers to sample from the sequence database for each candidate species. `[Default: 100,000]`
+
+---
+- `alpha`: The alpha cutoff for statistical analysis `[Default: 0.05]`
+
+---
+- `h`: Cohen's H effect size used to define the equivalence bounds for the equivalence hypothesis test. `[Default: 0.5]`
+
+---
+- `figure_kwargs`: A Seaborn clustermap is generated for the taxa that pass the analysis. Keyword arguments can be passed (as a dictionary) to adjust the figure parameters (e.g. {'figsize`: (10,10)}). `[Default: {}]`
+
+The heatmap shows the statistically significant taxids across all samples. Significant genus-level taxids are only shown if none of the species in the genus are significant. The abundance is an estimate of average coverage using the ratio of `Weighted_Support`/`Unique_Weighted_Support` (see Output section below for definition). User provided keyword arguments can change the clustering method and the standardization otherwise Seaborn Clustermap defaults are used.
+
+See [Seaborn Documentation](https://seaborn.pydata.org/generated/seaborn.clustermap.html) for more options.
+
+---
+
+### Output
+The analysis table for each sample is written to: `results/{sample}_analysis.csv`.
+The table includes data for any taxid that has at least one unique signature hit. For taxids that pass the user-defined filter-parameters (and for taxids that have expected values calculated from previous runs), there will be additional information showing the outcome of the statistical analysis. 
+
+The analysis shows the results of an [equivalence hypothesis test](https://en.wikipedia.org/wiki/Equivalence_test) 
+(TOST: two-one-sided t-tests) for each candidate taxid (at the species and genus level). The equivalence test compares the difference (Δ) between the **expected** and **observed** ratio of **unique signature hits** to **total unique hits**.
+The **expected** values are calculated by simulating and running queries (N = `sample_n_kmers`) using sequences in the provided sequence database for each candidate taxid.
+Approximately 10% of the queries for each species is used to update the expected value at the genus level (a simple bloom filter is used to avoid double counting the same query). 
+
+The TOST procedure defines an upper (ΔU) and lower (–ΔL) equivalence bound that is based on the smallest effect size
+of interest (using the user-provided Cohen's `h` parameter). Two composite **null hypotheses** are tested: 
+H_01: Δ ≤ –ΔL and H_02: Δ ≥ ΔU. When both of these one-sided tests can be statistically rejected,
+we can conclude that –ΔL < Δ < ΔU or that the difference between the expected and observed values are close enough (based on the provided effect size) to be practically equivalent.
+
+ΔU = p_exp - Sin((h - (2 ArcSin(Sqrt(p_exp))))/ -2)^2  
+ΔL = p_exp - Sin((h + (2 ArcSin(Sqrt(p_exp))))/ 2)^2
+
+#### Analysis Column Definitions
+- **Total_Hits** is the total number of queries that aligned to a taxid multiplied by the number of times the query appeared in the reads.
+- **Unique_Hits** is the number of *unique* queries that aligned to a taxid.
+- **Signature_Hits** is the number of queries that aligned *only* to this taxid multiplied by the number of times the queries appeared in the reads.
+- **Unique_Signature_Hits** is the number of *unique* queries that aligned *only* to this taxid.
+- **Weighted_Support** is the number of queries that aligned to a taxid, inversely weighted by the total number of taxids that the query aligned to. This is multiplied by the number of times the queries appeared in the reads (:math:`\sum 1/N_taxa \cdot N_copies`).
+- **Unique_Weighted_Support** is the number of *unique* queries that aligned to a taxid, inversely weighted by the total number of taxids that query aligned to (:math:`\sum 1/N_taxa`).
+- **Exp_Unique_Hits** is the number of *unique simulated* queries that aligned to the taxid.
+- **Exp_Unique_Signature_Hits** is the number of *unique simulated* queries that aligned to *only* this taxid.
+- **Exp_Prop(USH/UH)** is the ratio of Exp_Unique_Signature_Hits/Exp_Unique_Hits.
+- **Obs_Prop(USH/UH)** is the observed Unique_Signature_Hits/Unique_Hits from the sample.
+- **P_value** is the p-value calculated in the equivalence TOST.
+- **Significance** indicates whether the p-value is statistically significant based on user specified **alpha**.
+- **User_Filter** shows whether the taxid passed the user specified **filter_params**.
+
+
+## Report
+The report module generates a Snakemake report that compiles the output of MTSv modules in an html page. By default, the report is written to `results/report.html` but the output file can be overwritten using the `--report` option.
+
+### Usage
+```
+mtsv report --help
+Usage: mtsv report [OPTIONS] [SNAKEMAKE_ARGS]...
+
+  Generate report.
+
+  Additional Snakemake parameters should be passed at the command line.
+
+  Runs:
+
+  'snakemake --snakefile SNAKEPATH --configfile CONFIGFILE --report
+  results/report.html'
+
+Options:
+  -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --report FILE              Path to write report
+  --help                     Show this message and exit.
+```
+
+
 ## Extract
-`mtsv extract` extracts all queries that aligned to a given taxa for use in other downstream analyses. `extract` takes in a `merged.clp` file and for each taxid in `taxids` produces an FASTA file with all the queries that aligned to that taxid. By default, the FASTA will contain queries from all of the samples but the samples can be split up by passing `--by_sample T`. By default, any descendants of the provided taxid will be included in the search but if you want only exact matches to the taxid, pass `--descendants F`. 
-```
-mtsv extract --help
-usage: mtsv extract [-h] [--extract_path EXTRACT_PATH] --taxids TAXIDS
-                    [TAXIDS ...] [--merge_file MERGE_FILE]
-                    [--by_sample BY_SAMPLE] [--descendants DESCENDANTS]
-                    [-wd WORKING_DIR] [-c CONFIG] [-lf LOG_FILE] [-t THREADS]
+The extract module extracts all queries that aligned to a given taxid. 
 
-Additional Snakemake commands may also be provided
-
-optional arguments:
-  -h, --help            show this help message and exit
-  --extract_path EXTRACT_PATH
-                        Directory to place extracted reads. (default:
-                        ./Extracted_Reads/)
-  --taxids TAXIDS [TAXIDS ...]
-                        List of species to extract. (Space separated).
-                        [REQUIRED]
-  --merge_file MERGE_FILE
-                        Merged binning output file. (default:
-                        ./Binning/merged.clp)
-  --by_sample BY_SAMPLE
-                        Further breakdown extracted queries by sample.
-                        (default: F)
-  --descendants DESCENDANTS
-                        Include all descendant taxa in extracted queries.
-                        Queries are extracted before roll up, so by default,
-                        descendant taxa will be included in search if a higher
-                        level taxid is provided. If False, only exact matches
-                        to taxid will be returned and likely no matches to
-                        higher level taxids will be found. (default: T)
-  -wd WORKING_DIR, --working_dir WORKING_DIR
-                        Specify working directory to place output. (default:
-                        /scratch/tf362/mtsv_test/bact_test/Binning/Ratios)
-  -c CONFIG, --config CONFIG
-                        Specify path to config file path, relative to working
-                        directory, not required if using default config.
-  -lf LOG_FILE, --log_file LOG_FILE
-                        Set log file path, absolute or relative to working
-                        dir. (default: ./Logs/mtsv_{COMMAND}_{TIMESTAMP}.log)
-  -t THREADS, --threads THREADS
-                        Number of worker threads to spawn. (default: 4)
+### Usage
 
 ```
+$ mtsv extract --help
+Usage: mtsv extract [OPTIONS] [SNAKEMAKE_ARGS]...
 
+  Extract queries that hit a given taxid.
+
+  Additional Snakemake parameters should be passed at the command line.
+
+  Runs:
+
+  'snakemake --snakefile SNAKEPATH --configfile CONFIGFILE -R extract
+  --config run_extract=True CONFIG'
+
+Options:
+  -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --help                     Show this message and exit.
+
+```
+### Parameters
+
+----------------
+- `extract_taxids`: A list of taxids to extract can be provided in the config file. `[Default: []]`
+
+----------------
+
+### Output
+
+The fasta files are written to `extracted_queries/{sample}_taxid_{taxa}.fasta`
+
+
+## Extract Unaligned
+The extract-unaligned module extracts queries that did not align to any taxids in the database.
+
+### Usage
+```
+$ mtsv extract-unaligned --help
+Usage: mtsv extract-unaligned [OPTIONS] [SNAKEMAKE_ARGS]...
+
+  Extract queries that did not align to any taxa.
+
+  Additional Snakemake parameters should be passed at the command line.
+
+  Runs:
+
+  'snakemake --snakefile SNAKEPATH --configfile CONFIGFILE -R
+  unaligned_queries --config run_extract_unaligned=True CONFIG'
+
+Options:
+  -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --help                     Show this message and exit.
+```
+
+### Output
+The fasta files are written to `unaligned_queries/{sample}_unaligned.fasta`.
+
+## WGFAST
+The WGFAST extension is used to place a species found in the sample in the context of known strains for that species. It is generally used to provide strain-level placement of well-studied pathogen species. WGFAST preforms SNP typing on queries that aligned to the target species and places them in an established SNP matrix with known strains. RAxML is used to provide evolutionary placement of the unknown strain.
+
+A WGFAST Reference directory must be created for each taxid. The WGFAST Reference directory includes SNP information for known strains for the species. These can be generated using the `wgfastdb` command. Run `wgfastdb --help` or see the [README](https://github.com/FofanovLab/wgfast) for more information. 
+
+### Usage
+```
+$ mtsv wgfast --help
+Usage: mtsv wgfast [OPTIONS] [SNAKEMAKE_ARGS]...
+
+  SNP typing for strain-level resolution.
+
+  Additional Snakemake parameters should be passed at the command line.
+
+  Runs:
+
+  'snakemake --snakefile SNAKEPATH --configfile CONFIGFILE -R wgfast
+  --config run_wgfast=True CONFIG'
+
+Options:
+  -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --help                     Show this message and exit.
+```
+### Parameters
+
+---
+- `wgfast_taxids`: List of species-level taxids to run. `[Default: []]`
+
+---
+- `wgfast_reference_dirs`: List of WGFAST Reference directories that correspond to each taxid in `wgfast_taxids`. `[Default: []]`
+
+Use `wgfastdb` to setup reference directories for taxids. Run `wgfastdb --help` or see the [README](https://github.com/FofanovLab/wgfast) for more information.
+
+---
+
+- `wgfast_params`: Additional parameters to pass to WGFAST. `[Default: ""]`
+
+Default [WGFAST](https://github.com/jasonsahl/wgfast) parameters are used but they can be modified
+by passing options as a string. Run `wgfast --help` for options (avoid changing input/output and thread parameters as these are handled in the Snakemake rule.
+
+---
+
+### Output
+The output files produced by WGFAST include:
+- A nexus tree file (`wgfast/{sample}_taxid_{taxa}_transformed.tree`) of the strains (part of the WGFAST reference directory) with the unknowns in the sample placed.
+- A newick tree file (`wgfast/{sample}_taxid_{taxa}_transformed.newick`).
+- A basic tree figure (`wgfast/{sample}_taxid_{taxa}_transformed.png`).
+- A [NASP](https://github.com/TGenNorth/NASP) SNP matrix (`wgfast/{sample}_taxid_{taxa_nasp_matrix.with_unknowns.txt`) with SNPS from the sample added.
+- The patristic distances (`wgfast/{sample}_taxid_{taxa}_all_patristic_distances.txt`)
+ 
+
+## Concoct
+The concoct extension module performs alignment-free binning on queries that did not align to any of the taxids in the database. This module is important when trying to identify if species are present that are not included in the database. This module extracts the unaligned queries and assembles then into contigs using [MEGAHIT](https://github.com/voutcn/megahit). The [Concoct pipeline](https://github.com/BinPro/CONCOCT) is then used to bin the contigs.
+
+### Usage
+```
+$ mtsv concoct --help
+Usage: mtsv concoct [OPTIONS] [SNAKEMAKE_ARGS]...
+
+  Alignment-free binning of unaligned queries.
+
+  Additional Snakemake parameters should be passed at the command line.
+
+  Runs:
+
+  'snakemake --snakefile SNAKEPATH --configfile CONFIGFILE -R fasta_bins
+  --config run_concoct=True CONFIG'
+
+Options:
+  -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --help                     Show this message and exit.
+```
+
+### Parameters
+
+---
+- `megahit_params`: Additional parameters to send to megahit `[Default: ""]`
+
+The queries are assembled using [MEGAHIT](https://github.com/voutcn/megahit). Default parameters are
+used but parameters can be modified by passing them as a string.
+Run `megahit --help` for options (avoid changing input/output and thread
+#parameters as these are handled in the Snakemake rule.)
+
+----
+- `cutup_params`: Additional parameters to send to Concoct's `cut_up_fasta.py` `[Default: ""]`
+
+[Concoct](https://github.com/BinPro/CONCOCT) cuts up contigs that are over a certain length. Default parameters are used but parameters can be modified by passing them as a string.
+Run `cut_up_fasta.py --help` for options (avoid changing input/output and thread parameters as these are handled in the Snakemake rule.)
+
+----
+- `bwa_params`: Additional parameters to send to BWA. `[Default: ""]`
+
+Queries are mapped to the contigs using [BWA](https://github.com/lh3/bwa). Default parameters are used but parameters can be modified by passing them as a string. Run `bwa mem` for options (avoid changing input/output and thread parameters as these are handled in the Snakemake rule.)
+
+----
+- `concoct_params`: Additional parameters to send to Concoct binner. `[Default: ""]`
+
+[Concoct](https://github.com/BinPro/CONCOCT) clusters contigs using nucleotide composition and coverage data across multiple samples (NOTE: currently our pipeline runs samples separately). Default parameters are used but parameters can be modified by passing them as a string. Run `concoct --help` for options (avoid changing input/output and thread parameters as these are handled in the Snakemake rule.) 
+
+---
+
+### Output
+The final output of the concoct module is a series of fasta files located at `alignment_free_binning/concoct_{sample}/fasta_bins`. Each fasta file contains the contig sequences that clustered together and the number of files is the number of different clusters. The intermediate files for each sample are retained under `alignment_free_binning/concoct_{sample}`.
+
+## Datastore
+
+The datastore stores the expected values calculated in each analysis run. 
+Because the binning process has to be run again for each candidate taxa during the analysis step, it can be very time consuming. Therefore, the expected value calculations are stored in an HDF5 datastore to be used in future runs.  
+To save processing time, expected values from previous runs (that had the same binning parameters and sequence database as the current run) are used instead of running a new simulation. 
+
+The values are stored in a table located along a path that indicates the sequence database and the binning parameters that were used to generate the data. For example, `01ac91784773550cb3dbcdda3c15f96f-50-4-14-2-4` (`HASH-Kmer_size-Edits-Seed_Size-Seed_Gap-Min_Seeds`). `HASH` is a hash of the sequence database json file and helps ensure that the same sequence database is used. 
+
+Expected values for each species-level taxid are added directly to the appropriate table when they are calculated. A subset of the simulated queries (~10%) are used to update the expected value for the genus level. A simple bloom filter (size of 500,000, with one hash function) is used at the genus level to ensure that queries are not double counted. Once the bloom filter is full for a particular genus, the expected value for the genus will be finalized and no longer updated and the bloom filter will be deleted from the datastore.
+
+The datastore module helps manage the datastore. The command requires the path to the datastore to be provided. The `--listing` option outputs a table that shows the path to all of the current datastores with the sequence database config file used to generate the data, the creation date, the last accessed date, and the approximate size (the uncompressed size is provided, but the HDF5 store is compressed when saved). The `--remove` option allows a provided data table to be deleted from the datastore. The key in the first column of the `--listing` table should be provided for the `--remove` option (e.g. `01ac91784773550cb3dbcdda3c15f96f-50-4-14-2-4`).
+Data tables should only be deleted if (1) you do wish to recalculate all expected values for a certain combination of binning settings or (2) you have downloaded and updated the sequence database and don't want to keep data tables from the old database (the `--listing` command can be used to identify which sequence database was used to create each data table).
+
+### Usage
+```
+mtsv datastore --help
+Usage: mtsv datastore [OPTIONS] DATASTORE
+
+  Manage datastore of expected value calculations.
+
+Options:
+  -ls, --listing      List the datasets in the datastore and approximate size
+  -rm, --remove TEXT  Remove dataset from datastore (pass ID shown using
+                      --listing option)
+  --help              Show this message and exit.
+```
+
+### Output
+```
+$ mtsv datastore -ls /path/to/datastore/.mtsv/expected_datastore.hdf5 
+                                                                   Artifact File                         Creation Date               Last Accessed         Size (bytes)
+HASH-Kmer_size-Edits-Seed_Size-Seed_Gap-Min_Seeds                                                                                                                      
+01ac91784773550cb3dbcdda3c15f96f-50-4-14-2-4       /path/to/sequence/database/complete_genome.json  2019-12-04 10:43:26.718835  2019-12-05 16:19:07.027905     5000120 
+```
