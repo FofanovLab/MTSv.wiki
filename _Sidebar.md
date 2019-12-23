@@ -7,7 +7,6 @@
 ### [Sequence Download and Setup][download]
 ### [Binning and Analysis][binning]
 ### [Snakemake Tips][snakemake]
-### [NAU Monsoon Users][monsoon]
 ***
 
 ## [Development][dev]
@@ -19,4 +18,3 @@
 [custom]: https://github.com/FofanovLab/MTSv/wiki/Making-custom-sequence-database
 [dev]: https://github.com/FofanovLab/MTSv/wiki/Development
 [snakemake]: https://github.com/FofanovLab/MTSv/wiki/Snakemake-Tips
-[monsoon]: https://github.com/FofanovLab/MTSv/wiki/NAU-Monsoon-Users
