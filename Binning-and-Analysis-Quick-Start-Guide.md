@@ -401,9 +401,9 @@ The same datastore should be used for every run to avoid having to recalculate t
 - `h`: Cohen's H effect size used to define the equivalence bounds for the equivalence hypothesis test. `[Default: 0.5]`
 
 ---
-- `figure_kwargs`: A Seaborn clustermap is generated for the taxa that pass the analysis. Keyword arguments can be passed (as a dictionary) to adjust the figure parameters (e.g. {'figsize`: (10,10)}). `[Default: {}]`
+- `figure_kwargs`: A Seaborn clustermap is generated for the taxa that pass the analysis. Keyword arguments can be passed (as a dictionary) to adjust the figure parameters (e.g. `{'figsize': (10,10)}`). `[Default: {}]`
 
-The heatmap shows the statistically significant taxids across all samples. Significant genus-level taxids are only shown if none of the species in the genus are significant. The abundance is an estimate of average coverage using the ratio of `Weighted_Support`/`Unique_Weighted_Support` (see Output section below for definition). User provided keyword arguments can change the clustering method and the standardization otherwise Seaborn Clustermap defaults are used.
+The heatmap shows the statistically significant taxids across all samples. Significant genus-level taxids are only shown if none of the species in the genus are significant. The abundance is an estimate of average coverage using the ratio of `Weighted_Support`/`Unique_Weighted_Support` (see Output section below for definition). User provided keyword arguments can change the clustering method and the standardization, otherwise Seaborn Clustermap defaults are used.
 
 See [Seaborn Documentation](https://seaborn.pydata.org/generated/seaborn.clustermap.html) for more options.
 
@@ -429,17 +429,17 @@ we can conclude that –ΔL < Δ < ΔU or that the difference between the expect
 #### Analysis Column Definitions
 - **Total_Hits** is the total number of queries that aligned to a taxid multiplied by the number of times the query appeared in the reads.
 - **Unique_Hits** is the number of *unique* queries that aligned to a taxid.
-- **Signature_Hits** is the number of queries that aligned *only* to this taxid multiplied by the number of times the queries appeared in the reads.
+- **Signature_Hits** is the number of queries that aligned *only* to this taxid multiplied by the number of times the query appeared in the reads.
 - **Unique_Signature_Hits** is the number of *unique* queries that aligned *only* to this taxid.
-- **Weighted_Support** is the number of queries that aligned to a taxid, inversely weighted by the total number of taxids that the query aligned to. This is multiplied by the number of times the queries appeared in the reads (:math:`\sum 1/N_taxa \cdot N_copies`).
-- **Unique_Weighted_Support** is the number of *unique* queries that aligned to a taxid, inversely weighted by the total number of taxids that query aligned to (:math:`\sum 1/N_taxa`).
+- **Weighted_Support** is the number of queries that aligned to a taxid, inversely weighted by the total number of taxids that the query aligned to. This is multiplied by the number of times the query appeared in the reads (∑1 ⁄ Ntaxa⋅Ncopies).
+- **Unique_Weighted_Support** is the number of *unique* queries that aligned to a taxid, inversely weighted by the total number of taxids that query aligned to (∑1 ⁄ Ntaxa).
 - **Exp_Unique_Hits** is the number of *unique simulated* queries that aligned to the taxid.
 - **Exp_Unique_Signature_Hits** is the number of *unique simulated* queries that aligned to *only* this taxid.
 - **Exp_Prop(USH/UH)** is the ratio of Exp_Unique_Signature_Hits/Exp_Unique_Hits.
 - **Obs_Prop(USH/UH)** is the observed Unique_Signature_Hits/Unique_Hits from the sample.
 - **P_value** is the p-value calculated in the equivalence TOST.
-- **Significance** indicates whether the p-value is statistically significant based on user specified **alpha**.
-- **User_Filter** shows whether the taxid passed the user specified **filter_params**.
+- **Significance** indicates whether the p-value is statistically significant based on user specified `alpha`.
+- **User_Filter** shows whether the taxid passed the user specified filter parameters.
 
 
 ## Report
@@ -607,7 +607,7 @@ Options:
 The queries are assembled using [MEGAHIT](https://github.com/voutcn/megahit). Default parameters are
 used but parameters can be modified by passing them as a string.
 Run `megahit --help` for options (avoid changing input/output and thread
-#parameters as these are handled in the Snakemake rule.)
+parameters as these are handled in the Snakemake rule.)
 
 ----
 - `cutup_params`: Additional parameters to send to Concoct's `cut_up_fasta.py` `[Default: ""]`
@@ -640,7 +640,7 @@ The values are stored in a table located along a path that indicates the sequenc
 
 Expected values for each species-level taxid are added directly to the appropriate table when they are calculated. A subset of the simulated queries (~10%) are used to update the expected value for the genus level. A simple bloom filter (size of 500,000, with one hash function) is used at the genus level to ensure that queries are not double counted. Once the bloom filter is full for a particular genus, the expected value for the genus will be finalized and no longer updated and the bloom filter will be deleted from the datastore.
 
-The datastore module helps manage the datastore. The command requires the path to the datastore to be provided. The `--listing` option outputs a table that shows the path to all of the current datastores with the sequence database config file used to generate the data, the creation date, the last accessed date, and the approximate size (the uncompressed size is provided, but the HDF5 store is compressed when saved). The `--remove` option allows a provided data table to be deleted from the datastore. The key in the first column of the `--listing` table should be provided for the `--remove` option (e.g. `01ac91784773550cb3dbcdda3c15f96f-50-4-14-2-4`).
+The datastore module helps manage the datastore. The command requires the path to the datastore to be provided. The `--listing` option outputs a table that shows the path to all of the current data tables along with the sequence database config file used to generate the data, the creation date, the last accessed date, and the approximate size (the uncompressed size is provided, but the HDF5 store is compressed when saved). The `--remove` option allows a provided data table to be deleted from the datastore. The key in the first column of the `--listing` table should be provided for the `--remove` option (e.g. `01ac91784773550cb3dbcdda3c15f96f-50-4-14-2-4`).
 Data tables should only be deleted if (1) you do wish to recalculate all expected values for a certain combination of binning settings or (2) you have downloaded and updated the sequence database and don't want to keep data tables from the old database (the `--listing` command can be used to identify which sequence database was used to create each data table).
 
 ### Usage
