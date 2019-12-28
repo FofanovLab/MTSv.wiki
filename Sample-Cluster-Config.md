@@ -6,7 +6,7 @@ Generate by running: `mtsv cluster-init`
 __default__:
   cpus: '{threads}'
   mem: 5000
-  log: 'logs/cluster_{log}'
+  log: '{log}.cluster'
   jobname: '{rule}'
   time: "30:00"
 
