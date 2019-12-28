@@ -89,7 +89,7 @@ $ head cluster.cfg
   __default__:
     cpus: '{threads}'
     mem: 5000
-    log: 'logs/cluster_{log}'
+    log: '{log}.cluster'
     jobname: '{rule}'
     time: "30:00"
 
@@ -111,6 +111,8 @@ To run the pipeline in cluster mode (SLURM Example):
 $ mtsv pipeline --cluster-config cluster.cfg --cluster "sbatch --mem {cluster.mem} --output {cluster.log} --job-name {cluster.jobname} --time {cluster.time} --cpus-per-task {cluster.cpus}"
 ```
 The VALUES in `{cluster.VALUES}` are pulled from the cluster config for each rule, using the default value if it is not provided for the rule.
+
+The cluster config can be modified to include scheduler specific variables. For example, `log: '{log}.cluster_%A'` where the `%A` is the Slurm job id. 
 
 See [Snakemake's Cluster Configuration Guide](https://snakemake.readthedocs.io/en/stable/snakefiles/configuration.html#cluster-configuration) for more information.
 
