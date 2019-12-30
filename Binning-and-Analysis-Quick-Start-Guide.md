@@ -344,8 +344,7 @@ The remaining columns indicate the full lineage for the taxid.
 
  
 ## Analyze
-The Analyze module runs a statistical analysis on candidate taxa. The analysis compares the difference between expected and  
-observed values for the ratio of unique signature hits to total unique hits. The expected values are calculated by randomly sampling kmers from the sequence database for a candidate taxa. The queries are then run through the binning process (using the same parameters as the observed sample data) to calculate the ratio. *It is very important that the observed and expected values are calculated using the exact same parameters and sequence database because the number of signature hits can fluctuate a lot depending on these settings.* This is why MTSv ensures that changes to the config file will trigger a rerun of affected upstream steps.
+The Analyze module runs a statistical analysis on candidate taxa. The analysis compares the difference between expected and observed values for the ratio of unique signature hits to total unique hits. The expected values are calculated by randomly sampling kmers from the sequence database for a candidate taxa. The queries are then run through the binning process (using the same parameters as the observed sample data) to calculate the ratio. *It is very important that the observed and expected values are calculated using the exact same parameters and sequence database because the number of signature hits can fluctuate a lot depending on these settings.* This is why MTSv ensures that changes to the config file will trigger a rerun of affected upstream steps.
 The statistical analysis is only performed for species and genus level.
 
 ### Usage
