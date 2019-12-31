@@ -24,6 +24,9 @@ binning:
 collapse:
   jobname: "collapse"
 
+init_taxdump:
+  jobname: "init_taxdump"
+
 summary:
   jobname: "summary"
   time: "1:00:00"
