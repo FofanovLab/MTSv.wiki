@@ -6,15 +6,19 @@
 ## **Quick Start Guides**
 ### [Sequence Download and Setup][download]
 ### [Binning and Analysis][binning]
+### [WGFAST Extension][wgfast]
 ### [Snakemake Tips][snakemake]
+### [NAU Monsoon Users][monsoon]
 ***
 
 ## [Development][dev]
 
-[home]: https://github.com/FofanovLab/MTSv/wiki
-[install]: https://github.com/FofanovLab/MTSv/wiki/Installation
-[download]: https://github.com/FofanovLab/MTSv/wiki/Sequence-Download-and-Setup-Quick-Start-Guide
-[binning]: https://github.com/FofanovLab/MTSv/wiki/Binning-and-Analysis-Quick-Start-Guide
-[custom]: https://github.com/FofanovLab/MTSv/wiki/Making-custom-sequence-database
-[dev]: https://github.com/FofanovLab/MTSv/wiki/Development
-[snakemake]: https://github.com/FofanovLab/MTSv/wiki/Snakemake-Tips
+[home]: Home
+[install]: Installation
+[download]: Sequence-Download-and-Setup-Quick-Start-Guide
+[binning]: Binning-and-Analysis-Quick-Start-Guide
+[custom]: Making-custom-sequence-database
+[dev]: Development
+[snakemake]: Snakemake-Tips
+[wgfast]: WGFAST-Extension
+[monsoon]: NAU-Monsoon-Users
