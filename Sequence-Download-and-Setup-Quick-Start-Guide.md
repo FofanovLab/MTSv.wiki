@@ -23,8 +23,13 @@ mtsv_setup oneclick
 MTSv makes use of NCBI GenBank and RefSeq FASTA format sequences for its alignment-based classification algorithm. 
 This portion of the pipeline is split into two modules: database and custom_db. The database module, automates the 
 download, decompression, and parsing of GenBank flat files from NCBIs FTP website. The custom_db module, 
-partitions sequence data based on the NCBI Taxonomy and splits them into a set of files that are used to build  FM-indices. <TODO: explain why partitioning is recommended/necessary>
- 
+partitions sequence data based on the NCBI Taxonomy and splits them into a set of files that are used to build  
+FM-indices. The partitioning step is recommended/required due to the spike in RAM usage (15 to 30 times fasta file size)
+during the FM-index creation. By tweaking the chunk size the pipeline can be utilized on desktops and high-performance 
+computing clusters given adequate storage space. 
+<!--
+<TODO: explain why partitioning is recommended/necessary>
+ -->
 The downloading step can be circumvented if the user wants to create a database using existing local 
 flat files. This requires the user to create a file list of GenBank flat files (can be unzipped) and acquire a mirror of the NCBI Taxonomy
 from the FTP site. Please see the [use case examples](Default-Partitions-from-Custom-Flat-files-List) for details.
