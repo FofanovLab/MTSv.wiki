@@ -405,7 +405,7 @@ The same datastore should be used for every run to avoid having to recalculate t
 ---
 - `figure_kwargs`: A Seaborn clustermap is generated for the taxa that pass the analysis. Keyword arguments can be passed (as a dictionary) to adjust the figure parameters (e.g. `{'figsize': (10,10)}`). `[Default: {}]`
 
-The heatmap shows the statistically significant taxids across all samples. Significant genus-level taxids are only shown if none of the species in the genus are significant. The abundance is an estimate of average coverage using the ratio of `Weighted_Support`/`Unique_Weighted_Support` (see Output section below for definition). User provided keyword arguments can change the clustering method and the standardization, otherwise Seaborn Clustermap defaults are used.
+The heatmap shows the statistically significant taxids across all samples. Significant genus-level taxids are only shown if none of the species in the genus are significant. The abundance is an estimate of average coverage using the ratio of `Unique_Hits`/`Unique_Signature_Hits` (see Output section below for definition). User provided keyword arguments can change the clustering method and the standardization, otherwise Seaborn Clustermap defaults are used. A the raw heatmap data is also provided (`results/heatmap_data.csv`) so that it can easily be exported to external visualization tools. 
 
 See [Seaborn Documentation](https://seaborn.pydata.org/generated/seaborn.clustermap.html) for more options.
 
