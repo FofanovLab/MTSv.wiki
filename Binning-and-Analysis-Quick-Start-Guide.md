@@ -135,6 +135,7 @@ Usage: mtsv pipeline [OPTIONS] [SNAKEMAKE_ARGS]...
 
 Options:
   -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --ignore-changes           Do not check for changes to config parameters.
   --help                     Show this message and exit.
 ```
 
@@ -144,7 +145,7 @@ rerun if they are affected by the parameter changes. This is because MTSv adds
 the targets produced by running Snakemake's `--list-params-changes` to each run.
 This is important because the analysis step must simulate data using the same
 parameters as the binning step and, if these parameters are changed without 
-rerunning the binning, the analysis would be incorrect. 
+rerunning the binning, the analysis would be incorrect. This can be overridden using the `--ignore-changes` option.
 
 ## Readprep
 The Readprep module performs quality control on reads using
@@ -167,6 +168,7 @@ Usage: mtsv readprep [OPTIONS] [SNAKEMAKE_ARGS]...
 
 Options:
   -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --ignore-changes           Do not check for changes to config parameters.
   --help                     Show this message and exit.
 
 ```
@@ -251,6 +253,7 @@ Usage: mtsv binning [OPTIONS] [SNAKEMAKE_ARGS]...
 
 Options:
   -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --ignore-changes           Do not check for changes to config parameters.
   --help                     Show this message and exit.
 ```
 
@@ -318,6 +321,7 @@ Usage: mtsv summary [OPTIONS] [SNAKEMAKE_ARGS]...
 
 Options:
   -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --ignore-changes           Do not check for changes to config parameters.
   --help                     Show this message and exit.
 ```
 
@@ -364,6 +368,7 @@ Usage: mtsv analyze [OPTIONS] [SNAKEMAKE_ARGS]...
 
 Options:
   -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --ignore-changes           Do not check for changes to config parameters.
   --help                     Show this message and exit.
 ```
 
@@ -488,6 +493,7 @@ Usage: mtsv extract [OPTIONS] [SNAKEMAKE_ARGS]...
 
 Options:
   -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --ignore-changes           Do not check for changes to config parameters.
   --help                     Show this message and exit.
 
 ```
@@ -522,6 +528,7 @@ Usage: mtsv extract-unaligned [OPTIONS] [SNAKEMAKE_ARGS]...
 
 Options:
   -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --ignore-changes           Do not check for changes to config parameters.
   --help                     Show this message and exit.
 ```
 
@@ -549,6 +556,7 @@ Usage: mtsv wgfast [OPTIONS] [SNAKEMAKE_ARGS]...
 
 Options:
   -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --ignore-changes           Do not check for changes to config parameters.
   --help                     Show this message and exit.
 ```
 ### Parameters
@@ -598,6 +606,7 @@ Usage: mtsv concoct [OPTIONS] [SNAKEMAKE_ARGS]...
 
 Options:
   -c, --configfile FILENAME  Specify path to write config file.  [required]
+  --ignore-changes           Do not check for changes to config parameters.
   --help                     Show this message and exit.
 ```
 
