@@ -151,7 +151,8 @@ rerunning the binning, the analysis would be incorrect. This can be overridden u
 The Readprep module performs quality control on reads using
 [fastp](https://github.com/OpenGene/fastp). After QC, it generates equal-sized, non-overlapping kmer queries from the reads.
 These queries are deduplicated (while maintaining a record of the number of copies) to reduce the number of redundant alignments.
-The final queries are written to a fasta file `queries/{sample}.fasta`.
+The final queries are written to a fasta file `queries/{sample}.fasta`.  
+**Note: The pipeline does not currently accept gzipped fastq files.**
 
 ### Usage
 ```
