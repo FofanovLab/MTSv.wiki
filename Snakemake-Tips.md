@@ -61,3 +61,16 @@ If there is not an issue with the fastq pattern, it is likely that this step has
 
 always catch when parameters change and may therefore claim that nothing needs to be done for certain rules. If this occurs, rerun the same command but add `--force` or `--forceall` to ensure the rules are rerun with the new parameters.
 
+# Other Helpful Options
+- Use `-k` or `--keep-going` to continue processing independent jobs when one job fails.
+- Use `-t` or `--touch` to touch output files (mark them up to date without
+                        really changing them) instead of running their
+                        commands. This is used to pretend that the rules were
+                        executed, in order to fool future invocations of
+                        snakemake. This is helpful if you modified an stream file but do not want to rerun all down stream rules.
+- Use `--dry-run` to see which rules will be called with the provided command.
+- Use `--directory DIR`, or `-d DIR` to run commands in a different directory.
+- Use `--show-failed-logs` to automatically display logs of failed jobs.
+- Use `--notemp`, or `--nt` to keep temporary files that are usually deleted when no longer required by downstream rules (e.g. individual binning files before merge).
+- Use `--list`, or `-l` to show all available rules.
+
