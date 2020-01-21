@@ -61,6 +61,13 @@ If there is not an issue with the fastq pattern, it is likely that this step has
 
 always catch when parameters change and may therefore claim that nothing needs to be done for certain rules. If this occurs, rerun the same command but add `--force` or `--forceall` to ensure the rules are rerun with the new parameters.
 
+## JSONDecodeError
+If Snakemake throws an unexpected JSONDecodeError like the one below, it is likely that the snakemake metadata has been corrupted. In this case, it is recommended that you remove the `.snakemake/metadata` directory from your working directory and run again. [See Issue](https://bitbucket.org/snakemake/snakemake/issues/840/jsondecoderjsondecodeerror-extra-data-line).
+```
+raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+```
+
 # Other Helpful Options
 - Use `-k` or `--keep-going` to continue processing independent jobs when one job fails.
 - Use `-t` or `--touch` to touch output files (mark them up to date without
