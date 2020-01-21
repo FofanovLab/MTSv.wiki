@@ -451,7 +451,9 @@ we can conclude that –ΔL < Δ < ΔU or that the difference between the expect
 
 
 ## Report
-The report module generates a Snakemake report that compiles the output of MTSv modules in an html page. By default, the report is written to `results/report.html` but the output file can be overwritten using the `--report` option.
+The report module generates a Snakemake report that compiles the output of MTSv modules in an html page. By default, the report is written to `results/report.html` but the output file can be overwritten using the `--report` option. 
+
+**NOTE:** If a large number of samples were run together, you may have difficulty loading the report. If this occurs you can run the report individually for different samples by adding a `samples` value in the config file and providing a smaller list of sample names, `samples: ['sample1', 'sample2']`.
 
 ### Usage
 ```
